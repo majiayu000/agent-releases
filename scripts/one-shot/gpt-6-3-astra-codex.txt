@@ -1,0 +1,16 @@
+🟢 【Codex】GPT-6.3 Astra 发布，开始向 ChatGPT 和 Codex 推送
+
+要点：
+
+• GPT-6.3 Astra 在 ChatGPT 和 Codex 面向 Plus、Pro、Business、Enterprise、Edu 用户开始推送；API 模型名为 gpt-6.3-astra，价格与 GPT-6.2 Astra 相同
+• ChatGPT Plus、Pro、Business 用户使用 GPT-6.3 Astra 的用量，是 GPT-6.2 Astra 的 3 倍
+• Codex 和 Responses API 新增 persistent mode（持续模式）：可以设定截止时间，或让 GPT-6.3 Astra 不间断工作直到任务完成，适合迁移大型代码库等长任务
+• GPT-6.3 Astra 首次支持直接理解音频和视频，Codex、Responses API、Agents API 都能用
+
+怎么用：
+
+• 更新 Codex 桌面端或 CLI 后即可使用 GPT-6.3 Astra
+
+👇 详情请看
+---
+官方：https://openai.com/index/introducing-gpt-6-3-astra/
