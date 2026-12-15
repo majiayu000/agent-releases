@@ -96,6 +96,22 @@ describe("codex app radar", () => {
 });
 
 describe("codex app changelog", () => {
+  test("a later App feature ends the bug-fix section without admitting fixes", () => {
+    const fixes = "<h3>Bug fixes</h3><ul><li>Resolved an editor crash</li></ul>";
+    const feature = "<h3>Project picker</h3><p>Added support for switching projects without leaving the panel.</p>";
+    const notes = (article: string) => parseCodexAppEntries(
+      '<li id="codex-2027-01-01-app" data-codex-topics="codex-app">' +
+      "<h3>Codex app 27.101</h3><article>" + article + "</article></li>",
+    )[0]!;
+    const mixed = notes(fixes + feature + fixes);
+    expect(pickBullets(mixed.notes)).toEqual([
+      "Project picker: Added support for switching projects without leaving the panel.",
+    ]);
+    expect(selectRadarCandidate([mixed], "26.1231")).toEqual({ skip: [], candidate: mixed });
+    const fixesOnly = notes(fixes);
+    expect(selectRadarCandidate([fixesOnly], "26.1231")).toEqual({ skip: [fixesOnly], candidate: null });
+  });
+
   test("list-only App articles retain chore filtering and concrete features", () => {
     for (const [bullet, postable] of [
       ["build: switch the bundler", false],

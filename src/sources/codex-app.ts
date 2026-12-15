@@ -209,12 +209,14 @@ export function articleToNotes(articleHtml: string): string {
   const sectionRe = /<h3\b[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3\b|$)/gi;
   let m: RegExpExecArray | null;
   let matched = false;
+  let inFixSection = false;
   while ((m = sectionRe.exec(articleHtml)) !== null) {
     matched = true;
     const heading = htmlToText(m[1] ?? "").trim();
     const body = m[2] ?? "";
     if (/bug\s*fix|other improvements/i.test(heading)) {
-      parts.push(`## Bug Fixes`);
+      inFixSection = true;
+      parts.push("## Bug Fixes");
       const items = [...body.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((x) =>
         htmlToText(x[1] ?? "").trim()
       ).filter(Boolean);
@@ -226,6 +228,11 @@ export function articleToNotes(articleHtml: string): string {
     ).filter(Boolean);
     const summary = paras[0] ?? htmlToText(body).split("\n").find(Boolean) ?? "";
     if (!heading && !summary) continue;
+    // pickBullets excludes a fix section until a heading of the same depth.
+    if (inFixSection) {
+      parts.push("## Features");
+      inFixSection = false;
+    }
     parts.push(summary ? `- ${heading}: ${summary}` : `- ${heading}`);
   }
   if (!matched) {
