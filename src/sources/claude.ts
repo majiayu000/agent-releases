@@ -155,11 +155,22 @@ async function changelogSection(version: string): Promise<string | null> {
 }
 
 function extractChangelogSection(md: string, version: string): string | null {
-  const re = new RegExp(`^##\\s+${version.replace(/\./g, "\\.")}\\s*$`, "m");
-  const m = md.match(re);
-  if (!m || m.index === undefined) return null;
-  const start = m.index + m[0].length;
-  const rest = md.slice(start);
-  const next = rest.search(/^##\s+/m);
-  return (next === -1 ? rest : rest.slice(0, next)).trim();
+  // Code examples can contain headings, including examples of version headers.
+  // Track the opener so a shorter run or a different marker cannot close it.
+  let fence: string | undefined;
+  let start: number | undefined;
+  for (const match of md.matchAll(/^ {0,3}(`{3,}|~{3,}|##(?=[ \t]))(.*)$/gm)) {
+    const marker = match[1]!;
+    const tail = match[2]!;
+    if (fence) {
+      if (marker.startsWith(fence) && !tail.trim()) fence = undefined;
+    } else if (marker !== "##") {
+      if (!marker.startsWith("`") || !tail.includes("`")) fence = marker;
+    } else if (start !== undefined) {
+      return md.slice(start, match.index).trim();
+    } else if (tail.trim() === version) {
+      start = match.index + match[0].length;
+    }
+  }
+  return start === undefined ? null : md.slice(start).trim();
 }
