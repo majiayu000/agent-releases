@@ -94,9 +94,6 @@ export function parseCodexAppEntries(html: string): Release[] {
     const inner = cleaned.slice(innerStart, innerEnd);
     openRe.lastIndex = innerEnd + 5;
 
-    const date = textBetween(inner, /<time\b[^>]*>/i, /<\/time>/i) ??
-      id.match(/codex-(\d{4}-\d{2}-\d{2})/)?.[1] ??
-      "";
     const titleHtml = textBetween(inner, /<h3\b[^>]*>/i, /<\/h3>/i) ?? "";
     const articleHtml = textBetween(inner, /<article\b[^>]*>/i, /<\/article>/i) ?? inner;
     const titleText = htmlToText(titleHtml).trim();
@@ -109,7 +106,7 @@ export function parseCodexAppEntries(html: string): Release[] {
     releases.push({
       product: "codex_app",
       version: id,
-      displayVersion: titleVersion ?? (date || id),
+      displayVersion: titleVersion ?? announcementDay(inner, id),
       title: title || titleText || id,
       notes,
       url: `${CHANGELOG_URL}#${id}`,
@@ -165,6 +162,20 @@ function textBetween(html: string, open: RegExp, close: RegExp): string | null {
   const cm = close.exec(html);
   if (!cm) return null;
   return html.slice(start, cm.index);
+}
+
+/** Keep date-only headings parseable without shifting the source day across time zones. */
+function announcementDay(inner: string, id: string): string {
+  // The article can mention a future launch date unrelated to this entry.
+  const header = inner.split(/<article(?=[\s>])/i, 1)[0]!;
+  const time = header.match(/<time(?=[\s>])((?:"[^"]*"|'[^']*'|[^'">])*)>([\s\S]*?)<\/time>/i);
+  // Consume complete quoted values before looking for a real datetime attribute.
+  const attrs = time?.[1] ?? "";
+  for (const [, day] of attrs.matchAll(/"[^"]*"|'[^']*'|\sdatetime\s*=\s*["']?(\d{4}-\d{2}-\d{2})(?=[T\s"']|$)/gi)) {
+    if (day) return day;
+  }
+  const visible = htmlToText(time?.[2] ?? "");
+  return /^\d{4}-\d{2}-\d{2}$/.test(visible) ? visible : id.slice(6, 16);
 }
 
 function parseTitle(text: string): { title: string; version: string | null } {

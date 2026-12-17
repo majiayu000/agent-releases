@@ -138,7 +138,10 @@ function extractNotes(chunk: string): string {
   const lines: string[] = [];
   let items = 0;
   for (const match of chunk.matchAll(/<(h[1-6]|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    // Formatting is not whitespace: /<code>review</code> must stay /review.
+    // Keep the existing separators for blocks, line breaks and unknown elements.
     const text = match[2]!
+      .replace(/<\/?(?:a|b|code|del|em|i|kbd|mark|s|samp|small|span|strong|sub|sup|u|var|wbr)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'">])*>/gi, "")
       .replace(/<[^>]+>/g, " ")
       .replace(/&amp;/g, "&")
       .replace(/&lt;/g, "<")
