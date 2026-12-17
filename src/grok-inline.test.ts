@@ -24,3 +24,8 @@ test("custom elements still separate words and quoted angle brackets stay inside
   expect(notes('<ul><li>Part<a-page>two</a-page>of <a title="a > b">three</a>.</li></ul>'))
     .toBe("## Grok Build 1.2.3\n- Part two of three.");
 });
+
+test("Grok notes decode one HTML entity layer without changing literal examples", () => {
+  expect(notes("<ul><li>Use <code>&amp;lt;item&amp;gt;</code> &amp; compare &lt;item&gt; to &quot;name&quot;.</li></ul>"))
+    .toBe('## Grok Build 1.2.3\n- Use &lt;item&gt; & compare <item> to "name".');
+});
