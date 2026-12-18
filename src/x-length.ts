@@ -4,20 +4,25 @@
  * - non-ASCII (incl. CJK) ~2
  * - ASCII ~1
  */
-const URL_RE = /https?:\/\/[^\s]+/gi;
-
 export const X_WEIGHTED_LIMIT = 280;
 
 export function weightedXLength(text: string): number {
-  let urls = 0;
-  const withoutUrls = text.replace(URL_RE, () => {
-    urls += 1;
-    return "";
-  });
-  let weight = urls * 23;
-  for (const ch of withoutUrls) {
-    const code = ch.codePointAt(0) ?? 0;
+  const urls = /https?:\/\/[^\s]+/gi;
+  let weight = 0;
+  let start = 0;
+  for (let link = urls.exec(text); link !== null; link = urls.exec(text)) {
+    weight += spanWeight(text, start, link.index) + 23;
+    start = urls.lastIndex;
+  }
+  return weight + spanWeight(text, start, text.length);
+}
+
+function spanWeight(text: string, start: number, end: number): number {
+  let weight = 0;
+  for (let i = start; i < end; i++) {
+    const code = text.codePointAt(i) ?? 0;
     weight += code > 0x7f ? 2 : 1;
+    if (code > 0xffff) i++;
   }
   return weight;
 }
