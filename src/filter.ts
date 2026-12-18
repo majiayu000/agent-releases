@@ -40,6 +40,8 @@ export function pickBullets(notes: string, max = 3): string[] {
     const bullet = raw.replace(/^\s*(?:[-*]|\d+\.)\s+(?:-\s+)?/, "").trim();
     if (!bullet || isFixBullet(bullet) || META_BULLET.test(featureProse(bullet))) continue;
     features.push(bullet);
+    // Negative and noninteger limits retain the original Array.slice semantics.
+    if (features.length === max) break;
   }
   return features.slice(0, max);
 }
