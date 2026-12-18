@@ -1,7 +1,9 @@
 /** Compare release version ids: "2.1.266", "rust-v0.153.4", "v1.0.13". */
 export function compareVersionIds(a: string, b: string): number {
-  const pa = versionParts(a);
-  const pb = versionParts(b);
+  return compareParts(versionParts(a), versionParts(b));
+}
+
+function compareParts(pa: number[], pb: number[]): number {
   const n = Math.max(pa.length, pb.length);
   for (let i = 0; i < n; i++) {
     const da = pa[i] ?? 0;
@@ -22,14 +24,12 @@ export function versionBumpKind(current: string, previous: string | null | undef
   const pa = versionParts(previous);
   const pb = versionParts(current);
   if (!pa.length || !pb.length) return "unknown";
-  if (compareVersionIds(current, previous) === 0) return "unknown";
+  if (compareParts(pb, pa) === 0) return "unknown";
   const n = Math.max(pa.length, pb.length);
-  const a = Array.from({ length: n }, (_, i) => pa[i] ?? 0);
-  const b = Array.from({ length: n }, (_, i) => pb[i] ?? 0);
-  if (a[0] !== b[0]) return "major";
+  if (pa[0] !== pb[0]) return "major";
   // Classic x.y.z: y bump is minor. Two-part builds (e.g. Codex App 26.908) treat the
   // trailing component as a patch/build id so hourly noise can coalesce.
-  if (n >= 3 && a[1] !== b[1]) return "minor";
+  if (n >= 3 && (pa[1] ?? 0) !== (pb[1] ?? 0)) return "minor";
   return "patch";
 }
 
