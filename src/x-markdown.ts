@@ -8,7 +8,10 @@
  */
 export function stripMarkdownForX(text: string): { text: string; warnings: string[] } {
   const warnings: string[] = [];
-  const backticks = text.match(/`/g)?.length ?? 0;
+  let backticks = 0;
+  for (let i = text.indexOf("`"); i !== -1; i = text.indexOf("`", i + 1)) {
+    backticks++;
+  }
   let out = text;
   if (backticks > 0) {
     out = out.replace(/`/g, "");

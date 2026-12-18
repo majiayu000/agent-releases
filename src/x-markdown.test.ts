@@ -23,3 +23,23 @@ test("cleans line-leading bold in both LF and CRLF drafts without changing line 
   });
   expect(stripMarkdownForX(cleaned)).toEqual({ text: cleaned, warnings: [] });
 });
+
+test("counts repeated backticks without materializing the match array", () => {
+  const draft = "`word` ".repeat(2048);
+  const original = String.prototype.match;
+  let globalBacktickMatches = 0;
+  String.prototype.match = function (pattern) {
+    if (String(this) === draft && String(pattern) === "/`/g") globalBacktickMatches++;
+    return Reflect.apply(original, this, [pattern]);
+  };
+  try {
+    expect(stripMarkdownForX(draft)).toEqual({
+      text: "word ".repeat(2048),
+      warnings: ["removed 4096 backtick(s); X does not render Markdown"],
+    });
+    expect(stripMarkdownForX("普通行")).toEqual({ text: "普通行", warnings: [] });
+  } finally {
+    String.prototype.match = original;
+  }
+  expect(globalBacktickMatches).toBe(0);
+});
