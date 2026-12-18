@@ -18,11 +18,12 @@ export function stripMarkdownForX(text: string): { text: string; warnings: strin
   out = out
     .split("\n")
     .map((line) => {
-      const m = line.match(/^(\s*)\*\*(.*)$/);
+      // Splitting on LF leaves the CR in CRLF lines; preserve it separately.
+      const m = line.match(/^(\s*)\*\*(.*)(\r?)$/);
       if (!m) return line;
       boldLines++;
       // Drop the opening ** and the closing ** that pairs with it on the same line.
-      return `${m[1]}${m[2]!.replace(/\*\*/, "")}`;
+      return `${m[1]}${m[2]!.replace(/\*\*/, "")}${m[3]}`;
     })
     .join("\n");
   if (boldLines > 0) {

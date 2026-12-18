@@ -13,3 +13,13 @@ describe("shared stripMarkdownForX", () => {
     expect(warnings).toEqual(["removed 4 backtick(s); X does not render Markdown"]);
   });
 });
+
+test("cleans line-leading bold in both LF and CRLF drafts without changing line endings", () => {
+  const draft = "  **第一段** 结尾\r\n普通 **保留**\r\n\t**第二段**\n**第三段**\r\n";
+  const cleaned = "  第一段 结尾\r\n普通 **保留**\r\n\t第二段\n第三段\r\n";
+  expect(stripMarkdownForX(draft)).toEqual({
+    text: cleaned,
+    warnings: ["removed line-leading ** bold on 3 line(s); X does not render Markdown"],
+  });
+  expect(stripMarkdownForX(cleaned)).toEqual({ text: cleaned, warnings: [] });
+});
