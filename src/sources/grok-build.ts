@@ -101,23 +101,12 @@ export function parseVersionBlocks(html: string): Release[] {
   // Sort by document order (newest usually first on the page)
   hits.sort((a, b) => a.index - b.index);
 
-  // Deduplicate while preserving first-seen order
-  const ordered: string[] = [];
-  const orderedSet = new Set<string>();
-  for (const h of hits) {
-    if (orderedSet.has(h.version)) continue;
-    orderedSet.add(h.version);
-    ordered.push(h.version);
-  }
-
+  // Versions are unique when collected; adjacent hits bound the note slices.
   const releases: Release[] = [];
-  for (let i = 0; i < ordered.length; i++) {
-    const version = ordered[i]!;
-    const start = hits.find((h) => h.version === version)!.index;
-    const end = i + 1 < ordered.length
-      ? hits.find((h) => h.version === ordered[i + 1]!)!.index
-      : cleaned.length;
-    const chunk = cleaned.slice(start, end);
+  for (let i = 0; i < hits.length; i++) {
+    const { version, index } = hits[i]!;
+    const end = hits[i + 1]?.index ?? cleaned.length;
+    const chunk = cleaned.slice(index, end);
     const notes = extractNotes(chunk);
     releases.push({
       product: "grok_build",
