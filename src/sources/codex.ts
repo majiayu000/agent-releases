@@ -84,8 +84,8 @@ export async function fetchCodexSince(afterVersion: string | null): Promise<Rele
           }
         }
         if (foundLastSeen) break;
-      } else {
-        break; // seed: tip from page 1
+      } else if (list.some((rel) => !rel.draft && !rel.prerelease && isRustTag(rel.tag_name))) {
+        break; // seed: first page with a stable Rust release
       }
 
       if (list.length < PER_PAGE) break;
