@@ -1,0 +1,34 @@
+import { expect, test } from "bun:test";
+import { articleToNotes } from "./sources/codex-app.ts";
+
+test("feature summary finds the first nonempty paragraph without visiting the rest", () => {
+  const details = Array.from({ length: 128 }, (_, i) => `<p><em>Detail ${i}.</em></p>`).join("");
+  const html = `<h3>Editor</h3><p> &nbsp; </p><p><strong>First &amp; useful.</strong></p>${details}`;
+  const saved = String.prototype.matchAll;
+  let paragraphMatches = 0;
+  String.prototype.matchAll = function (pattern: RegExp) {
+    const matches = saved.call(this, pattern);
+    if (!pattern.source.startsWith("<p\\b") || !String(this).includes("Detail 127.")) return matches;
+    const next = matches.next.bind(matches);
+    matches.next = () => {
+      const match = next();
+      if (!match.done) paragraphMatches++;
+      return match;
+    };
+    return matches;
+  };
+  let notes: string;
+  try {
+    notes = articleToNotes(html);
+  } finally {
+    String.prototype.matchAll = saved;
+  }
+  expect(notes).toBe("- Editor: First & useful.");
+  console.log("feature paragraph matches:", paragraphMatches);
+  expect(paragraphMatches).toBe(2);
+});
+
+test("empty feature paragraphs still fall back to prose; fix sections retain all items", () => {
+  expect(articleToNotes("<h3>Editor</h3><p>&nbsp;</p><div>Fallback.</div><h3>Bug fixes</h3><ul><li>One.</li><li>Two.</li></ul>"))
+    .toBe("- Editor: Fallback.\n## Bug Fixes\n- Fixed One.\n- Fixed Two.");
+});

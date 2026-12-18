@@ -225,10 +225,12 @@ export function articleToNotes(articleHtml: string): string {
       for (const item of items) parts.push(`- Fixed ${item.replace(/^\s*Fixed\s+/i, "")}`);
       continue;
     }
-    const paras = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((x) =>
-      htmlToText(x[1] ?? "").trim()
-    ).filter(Boolean);
-    const summary = paras[0] ?? htmlToText(body).split("\n").find(Boolean) ?? "";
+    let summary = "";
+    for (const [, paragraph] of body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
+      summary = htmlToText(paragraph ?? "").trim();
+      if (summary) break;
+    }
+    summary ||= htmlToText(body).split("\n").find(Boolean) ?? "";
     if (!heading && !summary) continue;
     // pickBullets excludes a fix section until a heading of the same depth.
     if (inFixSection) {
