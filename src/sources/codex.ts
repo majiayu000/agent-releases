@@ -55,7 +55,7 @@ export async function fetchLatestCodex(): Promise<Release | null> {
  */
 export async function fetchCodexSince(afterVersion: string | null): Promise<Release[]> {
   const headers = ghHeaders();
-  const all: GhRelease[] = [];
+  const rust: GhRelease[] = [];
   let foundLastSeen = afterVersion === null;
   let apiOk = false;
   let lastStatus = 0;
@@ -74,19 +74,13 @@ export async function fetchCodexSince(afterVersion: string | null): Promise<Rele
       apiOk = true;
       const list = (await res.json()) as GhRelease[];
       if (list.length === 0) break;
-      all.push(...list);
-
-      if (afterVersion !== null) {
-        for (const rel of list) {
-          if (!rel.draft && !rel.prerelease && isRustTag(rel.tag_name) && compareVersionIds(rel.tag_name, afterVersion) <= 0) {
-            foundLastSeen = true;
-            break;
-          }
-        }
-        if (foundLastSeen) break;
-      } else if (list.some((rel) => !rel.draft && !rel.prerelease && isRustTag(rel.tag_name))) {
-        break; // seed: first page with a stable Rust release
+      for (const rel of list) {
+        if (rel.draft || rel.prerelease || !isRustTag(rel.tag_name)) continue;
+        rust.push(rel);
+        if (afterVersion === null) break; // seed: first stable Rust release
+        if (!foundLastSeen && compareVersionIds(rel.tag_name, afterVersion) <= 0) foundLastSeen = true;
       }
+      if (afterVersion === null ? rust.length > 0 : foundLastSeen) break;
 
       if (list.length < PER_PAGE) break;
     }
@@ -100,16 +94,14 @@ export async function fetchCodexSince(afterVersion: string | null): Promise<Rele
       throw new Error(`[codex] incomplete release history before ${afterVersion}`);
     }
 
-    const rust = all.filter((r) => !r.draft && !r.prerelease && isRustTag(r.tag_name));
     if (!rust.length) throw new Error("Codex API returned no stable rust releases");
-    const pool = rust;
 
     if (afterVersion === null) {
-      const tip = pool[0];
+      const tip = rust[0];
       return tip ? [toRelease(tip)] : [];
     }
 
-    const newer = pool
+    const newer = rust
       .filter((r) => compareVersionIds(r.tag_name, afterVersion) > 0)
       .sort((a, b) => compareVersionIds(a.tag_name, b.tag_name));
     return newer.map(toRelease);
