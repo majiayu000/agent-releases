@@ -33,3 +33,30 @@ test("a heading inside a fenced example does not truncate short-body fallback no
 test("an example alone is not a changelog section for the selected tag", async () => {
   expect(await readNotes("~~~md\n## 2.0.1\nExample\n~~~")).toBe("See changelog");
 });
+
+test("an empty changelog is fetched only once per release lookup", async () => {
+  const original = globalThis.fetch;
+  let requests = 0;
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    if (String(input).endsWith("CHANGELOG.md")) {
+      requests++;
+      return new Response("");
+    }
+    return Response.json([
+      { tag_name: "v2.0.2", body: "Second short note" },
+      { tag_name: "v2.0.1", body: "First short note" },
+      { tag_name: "v2.0.0", body: "Prior release" },
+    ]);
+  }) as typeof fetch;
+  try {
+    expect((await fetchClaudeSince("2.0.0")).map((release) => release.notes))
+      .toEqual(["First short note", "Second short note"]);
+    const walkRequests = requests;
+    requests = 0;
+    expect((await fetchClaudeSince(null)).map((release) => release.notes))
+      .toEqual(["Second short note"]);
+    expect([walkRequests, requests]).toEqual([1, 1]);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

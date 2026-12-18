@@ -24,13 +24,11 @@ function ghHeaders(): Record<string, string> {
   return headers;
 }
 
-async function toRelease(rel: GhRelease, changelogMd?: string | null): Promise<Release> {
+function toRelease(rel: GhRelease, changelogMd: string | null): Release {
   const tag = rel.tag_name.replace(/^v/, "");
   let notes = rel.body?.trim() || "";
-  if (notes.length < 40) {
-    const section = changelogMd
-      ? extractChangelogSection(changelogMd, tag)
-      : await changelogSection(tag);
+  if (notes.length < 40 && changelogMd) {
+    const section = extractChangelogSection(changelogMd, tag);
     if (section) notes = section;
   }
   if (!notes) throw new Error(`Missing Claude release notes: ${tag}`);
@@ -125,7 +123,7 @@ export async function fetchClaudeSince(afterVersion: string | null): Promise<Rel
     const tip = stables[0];
     if (!tip) return [];
     const md = (tip.body?.trim().length ?? 0) < 40 ? await fetchChangelogMd() : null;
-    return [await toRelease(tip, md)];
+    return [toRelease(tip, md)];
   }
 
   // API is newest-first; we want oldest-first
@@ -134,7 +132,7 @@ export async function fetchClaudeSince(afterVersion: string | null): Promise<Rel
   const md = needChangelog ? await fetchChangelogMd() : null;
   const out: Release[] = [];
   for (const { rel } of mapped) {
-    out.push(await toRelease(rel, md));
+    out.push(toRelease(rel, md));
   }
   return out;
 }
@@ -146,12 +144,6 @@ async function fetchChangelogMd(): Promise<string | null> {
   );
   if (!mdRes.ok) throw new Error(`Claude changelog HTTP ${mdRes.status}`);
   return mdRes.text();
-}
-
-async function changelogSection(version: string): Promise<string | null> {
-  const md = await fetchChangelogMd();
-  if (!md) return null;
-  return extractChangelogSection(md, version);
 }
 
 function extractChangelogSection(md: string, version: string): string | null {
