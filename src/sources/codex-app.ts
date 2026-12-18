@@ -125,21 +125,12 @@ export function parseCodexAppEntries(html: string): Release[] {
 
 /** Depth-aware </li> finder starting after an opening <li...>. */
 function findMatchingLiEnd(html: string, from: number, until = html.length): number {
+  // Scan the original string: lowercasing can change offsets (e.g. İ).
+  // Require a tag boundary so a <link> element cannot increase list depth.
   let depth = 1;
-  let i = from;
-  const lower = html.toLowerCase();
-  while (i < until) {
-    const nextOpen = lower.indexOf("<li", i);
-    const nextClose = lower.indexOf("</li>", i);
-    if (nextClose < 0 || nextClose >= until) return -1;
-    if (nextOpen >= 0 && nextOpen < nextClose && nextOpen < until) {
-      depth += 1;
-      i = nextOpen + 3;
-      continue;
-    }
-    depth -= 1;
-    if (depth === 0) return nextClose;
-    i = nextClose + 5;
+  for (const tag of html.slice(from, until).matchAll(/<li(?=[\s>])|<\/li>/gi)) {
+    if (tag[0][1] !== "/") depth++;
+    else if (--depth === 0) return from + tag.index;
   }
   return -1;
 }
