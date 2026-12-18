@@ -138,12 +138,21 @@ function extractNotes(chunk: string): string {
   const lines: string[] = [];
   let items = 0;
   for (const match of chunk.matchAll(/<(h[1-6]|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    // Formatting is not whitespace: /<code>review</code> must stay /review.
+    // Keep the existing separators for blocks, line breaks and unknown elements.
     const text = match[2]!
+      .replace(/<\/?(?:a|b|code|del|em|i|kbd|mark|s|samp|small|span|strong|sub|sup|u|var|wbr)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'">])*>/gi, "")
       .replace(/<[^>]+>/g, " ")
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, '"')
+      // Decode in one pass so an escaped entity stays literal in examples.
+      .replace(/&(amp|lt|gt|quot);/g, (entity) => {
+        switch (entity) {
+          case "&amp;": return "&";
+          case "&lt;": return "<";
+          case "&gt;": return ">";
+          case "&quot;": return '"';
+          default: return entity;
+        }
+      })
       .replace(/\s+/g, " ")
       .trim();
     if (match[1]!.toLowerCase() !== "li") {

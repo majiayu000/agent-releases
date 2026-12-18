@@ -1,0 +1,31 @@
+import { expect, test } from "bun:test";
+import { parseVersionBlocks } from "./sources/grok-build.ts";
+
+function notes(content: string) {
+  return parseVersionBlocks("<h2>Grok Build 1.2.3</h2>" + content)[0]?.notes;
+}
+
+test("inline markup does not split a Grok command, option value or punctuation", () => {
+  expect(notes("<ul><li>Use /<code>review</code> with <code>--mode</code>=<b>fast</b>.</li></ul>"))
+    .toBe("## Grok Build 1.2.3\n- Use /review with --mode=fast.");
+});
+
+test("adjacent inline tokens in headings and notes keep authored spacing", () => {
+  expect(notes('<h3><em>内联</em>命令</h3><ul><li>使用<a href="/docs">帮助</a>，或按<kbd>⌘</kbd><kbd>K</kbd></li></ul>'))
+    .toBe("## Grok Build 1.2.3\n### 内联命令\n- 使用帮助，或按⌘K");
+});
+
+test("block elements, explicit spaces and line breaks still separate text", () => {
+  expect(notes("<ul><li><p>Use <code>one</code> or <code>two</code></p><p>Next<br />step</p></li></ul>"))
+    .toBe("## Grok Build 1.2.3\n- Use one or two Next step");
+});
+
+test("custom elements still separate words and quoted angle brackets stay inside tags", () => {
+  expect(notes('<ul><li>Part<a-page>two</a-page>of <a title="a > b">three</a>.</li></ul>'))
+    .toBe("## Grok Build 1.2.3\n- Part two of three.");
+});
+
+test("Grok notes decode one HTML entity layer without changing literal examples", () => {
+  expect(notes("<ul><li>Use <code>&amp;lt;item&amp;gt;</code> &amp; compare &lt;item&gt; to &quot;name&quot;.</li></ul>"))
+    .toBe('## Grok Build 1.2.3\n- Use &lt;item&gt; & compare <item> to "name".');
+});
