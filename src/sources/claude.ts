@@ -50,7 +50,7 @@ export async function fetchLatestClaude(): Promise<Release | null> {
 
 /**
  * Paginate GitHub releases until we pass last_seen or hit MAX_PAGES.
- * Returns newest-first raw stables; caller sorts oldest-first for walks.
+ * Returns newest-first stables, or only the first stable when seeding.
  */
 async function fetchClaudeReleasePages(
   afterVersion: string | null,
@@ -70,22 +70,13 @@ async function fetchClaudeReleasePages(
     const list = (await res.json()) as GhRelease[];
     if (list.length === 0) break;
 
-    all.push(...list);
-
-    if (afterVersion !== null) {
-      for (const rel of list) {
-        if (rel.draft || rel.prerelease || !/^v?\d+\.\d+\.\d+$/.test(rel.tag_name)) continue;
-        const tag = rel.tag_name.replace(/^v/, "");
-        if (compareVersionIds(tag, afterVersion) <= 0) {
-          foundLastSeen = true;
-          break;
-        }
-      }
-      if (foundLastSeen) break;
-    } else {
-      // Seed only needs page 1 tip
-      break;
+    for (const rel of list) {
+      if (rel.draft || rel.prerelease || !/^v?\d+\.\d+\.\d+$/.test(rel.tag_name)) continue;
+      if (afterVersion === null) return [rel];
+      all.push(rel);
+      if (!foundLastSeen && compareVersionIds(rel.tag_name, afterVersion) <= 0) foundLastSeen = true;
     }
+    if (afterVersion !== null && foundLastSeen) break;
 
     if (list.length < PER_PAGE) break;
   }
@@ -105,25 +96,22 @@ async function fetchClaudeReleasePages(
  * when a GitHub release body is missing or too short — it never replaces the walk.
  */
 export async function fetchClaudeSince(afterVersion: string | null): Promise<Release[]> {
-  const list = await fetchClaudeReleasePages(afterVersion);
-  const stables = list.filter((r) => !r.draft && !r.prerelease && /^v?\d+\.\d+\.\d+$/.test(r.tag_name));
-  if (!stables.length) throw new Error("Claude API returned no stable releases");
+  const stables = await fetchClaudeReleasePages(afterVersion);
+  const tip = stables[0];
+  if (!tip) throw new Error("Claude API returned no stable releases");
+
+  if (afterVersion === null) {
+    const md = (tip.body?.trim().length ?? 0) < 40 ? await fetchChangelogMd() : null;
+    return [toRelease(tip, md)];
+  }
 
   let needChangelog = false;
   const mapped: { rel: GhRelease; tag: string }[] = [];
   for (const rel of stables) {
     const tag = rel.tag_name.replace(/^v/, "");
-    if (afterVersion !== null && compareVersionIds(tag, afterVersion) <= 0) continue;
+    if (compareVersionIds(tag, afterVersion) <= 0) continue;
     mapped.push({ rel, tag });
     if ((rel.body?.trim().length ?? 0) < 40) needChangelog = true;
-  }
-
-  // Tip-only when seeding
-  if (afterVersion === null) {
-    const tip = stables[0];
-    if (!tip) return [];
-    const md = (tip.body?.trim().length ?? 0) < 40 ? await fetchChangelogMd() : null;
-    return [toRelease(tip, md)];
   }
 
   // API is newest-first; we want oldest-first
