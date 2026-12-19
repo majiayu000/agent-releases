@@ -33,3 +33,29 @@ test("keeps HTML release headings after reaching the Markdown heading threshold"
     ["1.0.0", "- Oldest"],
   ]);
 });
+
+test("inline hashes in a release note do not start a release", () => {
+  const parsed = parseVersionBlocks([
+    "## Grok Build 1.2.0",
+    "- Example: write \`## Grok Build 9.9.9\` in a document.",
+    "  ### Grok Build 1.1.0",
+    "- Previous release.",
+  ].join("\n"));
+  expect(parsed.map(({ version, notes }) => [version, notes])).toEqual([
+    ["1.2.0", "- Example: write \`## Grok Build 9.9.9\` in a document."],
+    ["1.1.0", "- Previous release."],
+  ]);
+});
+
+test("generic fallback ignores inline Markdown markers but still finds plain release labels", () => {
+  const parsed = parseVersionBlocks([
+    "## Grok Build 1.2.0",
+    "- Example: write \`## Grok Build 9.9.9\` in a document.",
+    "Grok Build 1.1.0",
+    "- Previous release.",
+  ].join("\n"));
+  expect(parsed.map(({ version, notes }) => [version, notes])).toEqual([
+    ["1.2.0", "- Example: write \`## Grok Build 9.9.9\` in a document."],
+    ["1.1.0", "- Previous release."],
+  ]);
+});
