@@ -92,8 +92,8 @@ export function parseVersionBlocks(html: string): Release[] {
       seen.add(version);
       hits.push({ version, index: m.index });
     }
-    // If markdown/HTML headings found enough, stop broadening
-    if (hits.length >= 2 && patterns.indexOf(re) <= 1) break;
+    // Scan both heading styles before deciding whether to use generic markers.
+    if (re === patterns[1] && hits.length >= 2) break;
   }
 
   if (hits.length === 0) return [];
