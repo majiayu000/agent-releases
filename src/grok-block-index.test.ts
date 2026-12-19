@@ -21,3 +21,15 @@ test("keeps note boundaries and document order across mixed Grok version markers
     ["1.0.7", "- Oldest"],
   ]);
 });
+
+test("keeps HTML release headings after reaching the Markdown heading threshold", () => {
+  expect(parseVersionBlocks([
+    "## Grok Build 1.2.0\n- Newest mentions Grok Build 9.0.0 in prose",
+    "<h2>Grok Build 1.1.0</h2><ul><li>Middle</li></ul>",
+    "## Grok Build 1.0.0\n- Oldest",
+  ].join("\n")).map(({ version, notes }) => [version, notes])).toEqual([
+    ["1.2.0", "- Newest mentions Grok Build 9.0.0 in prose"],
+    ["1.1.0", "## Grok Build 1.1.0\n- Middle"],
+    ["1.0.0", "- Oldest"],
+  ]);
+});
