@@ -76,9 +76,10 @@ export function parseVersionBlocks(html: string): Release[] {
   const seen = new Set<string>();
 
   const patterns: RegExp[] = [
-    /##\s+Grok Build\s+v?(\d+\.\d+\.\d+)/gi,
+    /^ {0,3}#{2,6}[ \t]+Grok Build[ \t]+v?(\d+\.\d+\.\d+)/gim,
     /<h[1-6][^>]*>\s*Grok Build\s+v?(\d+\.\d+\.\d+)\s*<\/h[1-6]>/gi,
-    /Grok Build\s+v?(\d+\.\d+\.\d+)/gi,
+    // Do not re-admit rejected Markdown heading candidates through the fallback.
+    /(?<!##[ \t]+)Grok Build\s+v?(\d+\.\d+\.\d+)/gi,
     /Latest\s+v?(\d+\.\d+\.\d+)/gi,
   ];
 
