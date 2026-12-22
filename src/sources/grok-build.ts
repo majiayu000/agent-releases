@@ -1,5 +1,6 @@
 import type { Release } from "./types.ts";
 import { compareVersionIds } from "../versions.ts";
+import { proseLines } from "../filter.ts";
 
 /** Tip-only (newest). Used for seed. */
 export async function fetchLatestGrokBuild(): Promise<Release | null> {
@@ -155,10 +156,22 @@ function extractNotes(chunk: string): string {
   }
   if (items > 0) return lines.join("\n");
 
-  const md = [...chunk.matchAll(/^[-*]\s+(.+)$/gm)]
-    .map((m) => `- ${m[1]!.trim()}`)
-    .filter((t) => t.trim().length > 0);
-  if (md.length > 0) return md.join("\n");
+  // Preserve Markdown section boundaries just as the HTML path does.
+  // The outer release heading is metadata, not a note section.
+  const md: string[] = [];
+  let markdownItems = 0;
+  for (const line of proseLines(chunk)) {
+    const match = /^ {0,3}(#{1,6})[ \t]+(.+)$|^[-*]\s+(.+)$/.exec(line);
+    if (!match) continue;
+    if (match[1]) {
+      if (md.length === 0 && /^Grok Build\s+v?\d+\.\d+\.\d+/i.test(match[2]!)) continue;
+      md.push(`${match[1]} ${match[2]!.trim()}`);
+    } else {
+      md.push(`- ${match[3]!.trim()}`);
+      markdownItems++;
+    }
+  }
+  if (markdownItems > 0) return md.join("\n");
 
   const text = chunk
     .replace(/<[^>]+>/g, "\n")
