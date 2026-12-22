@@ -1,0 +1,1380 @@
+{
+ "2.1.349": {
+  "base": {
+   "runs": 3,
+   "repeatable": true,
+   "summary": {
+    "exitCode": 0,
+    "systemChars": 5947,
+    "firstMessagesChars": 9816,
+    "toolChars": {
+     "Agent": 5366,
+     "Bash": 4009,
+     "Edit": 964,
+     "ListAgents": 1963,
+     "Read": 1913,
+     "ReportFindings": 2418,
+     "ScheduleWakeup": 4886,
+     "Skill": 1803,
+     "ToolSearch": 1425,
+     "Workflow": 5745,
+     "DeferredToolPlaceholder": 204,
+     "Write": 639
+    },
+    "settings": "961e2e4dda26",
+    "results": {
+     "toolu_short": {
+      "chars": 1491,
+      "hash": "0a02567ffb8a"
+     },
+     "toolu_medium": {
+      "chars": 18892,
+      "hash": "ca7e464a7a50"
+     },
+     "toolu_long": {
+      "chars": 2210,
+      "hash": "f4f0bf19ede7"
+     },
+     "toolu_fail": {
+      "chars": 71,
+      "hash": "95993010e8a6"
+     },
+     "toolu_read_small": {
+      "chars": 535,
+      "hash": "136d4005e072"
+     },
+     "toolu_read_3000": {
+      "chars": 42791,
+      "hash": "72293ccf8503"
+     },
+     "toolu_read_6000": {
+      "chars": 87791,
+      "hash": "421ad2b49b14"
+     },
+     "toolu_read_12000": {
+      "chars": 98495,
+      "hash": "65d8efda9da0"
+     },
+     "toolu_read_chinese": {
+      "chars": 28415,
+      "hash": "baa43180bd04"
+     },
+     "toolu_read_30000": {
+      "chars": 371,
+      "hash": "73f3b684522d"
+     }
+    },
+    "notices": [
+     {
+      "afterCall": 5,
+      "chars": 139,
+      "hash": "67664dc70416"
+     },
+     {
+      "afterCall": 8,
+      "chars": 475,
+      "hash": "716ba003008f"
+     },
+     {
+      "afterCall": 9,
+      "chars": 475,
+      "hash": "e653685dfa58"
+     },
+     {
+      "afterCall": 10,
+      "chars": 139,
+      "hash": "67664dc70416"
+     }
+    ],
+    "tokenChecks": [
+     9121,
+     18550,
+     37979,
+     33293
+    ],
+    "hooks": [
+     "SessionStart",
+     "UserPromptSubmit",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUseFailure",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUseFailure",
+     "Stop",
+     "SessionEnd"
+    ],
+    "logFields": {
+     "api-request": {
+      "fields": 31,
+      "hash": "da2e32a273f1"
+     },
+     "api-request-blob": {
+      "fields": 10,
+      "hash": "d82c2f010190"
+     },
+     "api-request-route": {
+      "fields": 4,
+      "hash": "9bcc53071db5"
+     },
+     "api-request-shape": {
+      "fields": 10,
+      "hash": "e0934ff7055e"
+     },
+     "assistant": {
+      "fields": 54,
+      "hash": "600d5859ea8a"
+     },
+     "atis-latch": {
+      "fields": 3,
+      "hash": "c3bca4ba9245"
+     },
+     "attachment": {
+      "fields": 66,
+      "hash": "7a90b0f415c9"
+     },
+     "cost-state": {
+      "fields": 22,
+      "hash": "dadb24a700b7"
+     },
+     "last-prompt": {
+      "fields": 4,
+      "hash": "838e9d3522aa"
+     },
+     "queue-operation": {
+      "fields": 5,
+      "hash": "44a17e0c37dd"
+     },
+     "system": {
+      "fields": 24,
+      "hash": "339769169311"
+     },
+     "tools-used": {
+      "fields": 3,
+      "hash": "26339f63a976"
+     },
+     "user": {
+      "fields": 55,
+      "hash": "e664da48cfeb"
+     }
+    }
+   }
+  },
+  "slow": {
+   "runs": 2,
+   "repeatable": true,
+   "summary": {
+    "exitCode": 0,
+    "systemChars": 5947,
+    "firstMessagesChars": 9816,
+    "toolChars": {
+     "Agent": 5366,
+     "Bash": 4009,
+     "Edit": 964,
+     "ListAgents": 1963,
+     "Read": 1913,
+     "ReportFindings": 2418,
+     "ScheduleWakeup": 4886,
+     "Skill": 1803,
+     "ToolSearch": 1425,
+     "Workflow": 5745,
+     "DeferredToolPlaceholder": 204,
+     "Write": 639
+    },
+    "settings": "961e2e4dda26",
+    "results": {
+     "toolu_slow": {
+      "chars": 9,
+      "hash": "e0c9be409b0d"
+     },
+     "toolu_after": {
+      "chars": 9,
+      "hash": "b5584a146411"
+     }
+    },
+    "notices": [],
+    "tokenChecks": [],
+    "hooks": [
+     "SessionStart",
+     "UserPromptSubmit",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "Stop",
+     "SessionEnd"
+    ],
+    "logFields": {
+     "api-request": {
+      "fields": 31,
+      "hash": "da2e32a273f1"
+     },
+     "api-request-blob": {
+      "fields": 10,
+      "hash": "d82c2f010190"
+     },
+     "api-request-route": {
+      "fields": 4,
+      "hash": "9bcc53071db5"
+     },
+     "api-request-shape": {
+      "fields": 10,
+      "hash": "e0934ff7055e"
+     },
+     "assistant": {
+      "fields": 53,
+      "hash": "dcf0a7bf1a37"
+     },
+     "atis-latch": {
+      "fields": 3,
+      "hash": "c3bca4ba9245"
+     },
+     "attachment": {
+      "fields": 64,
+      "hash": "2a7dda3a0c8c"
+     },
+     "cost-state": {
+      "fields": 22,
+      "hash": "dadb24a700b7"
+     },
+     "last-prompt": {
+      "fields": 4,
+      "hash": "838e9d3522aa"
+     },
+     "queue-operation": {
+      "fields": 5,
+      "hash": "44a17e0c37dd"
+     },
+     "system": {
+      "fields": 24,
+      "hash": "339769169311"
+     },
+     "tools-used": {
+      "fields": 3,
+      "hash": "26339f63a976"
+     },
+     "user": {
+      "fields": 42,
+      "hash": "badaaa50ad1a"
+     }
+    }
+   }
+  }
+ },
+ "2.1.350": {
+  "base": {
+   "runs": 3,
+   "repeatable": true,
+   "summary": {
+    "exitCode": 0,
+    "systemChars": 5947,
+    "firstMessagesChars": 9816,
+    "toolChars": {
+     "Agent": 5366,
+     "Bash": 4009,
+     "Edit": 964,
+     "ListAgents": 1963,
+     "Read": 1913,
+     "ReportFindings": 2418,
+     "ScheduleWakeup": 4886,
+     "Skill": 1803,
+     "ToolSearch": 1425,
+     "Workflow": 5745,
+     "DeferredToolPlaceholder": 204,
+     "Write": 639
+    },
+    "settings": "961e2e4dda26",
+    "results": {
+     "toolu_short": {
+      "chars": 1491,
+      "hash": "0a02567ffb8a"
+     },
+     "toolu_medium": {
+      "chars": 18892,
+      "hash": "ca7e464a7a50"
+     },
+     "toolu_long": {
+      "chars": 2210,
+      "hash": "f4f0bf19ede7"
+     },
+     "toolu_fail": {
+      "chars": 71,
+      "hash": "95993010e8a6"
+     },
+     "toolu_read_small": {
+      "chars": 535,
+      "hash": "136d4005e072"
+     },
+     "toolu_read_3000": {
+      "chars": 42791,
+      "hash": "72293ccf8503"
+     },
+     "toolu_read_6000": {
+      "chars": 87791,
+      "hash": "421ad2b49b14"
+     },
+     "toolu_read_12000": {
+      "chars": 98495,
+      "hash": "65d8efda9da0"
+     },
+     "toolu_read_chinese": {
+      "chars": 28415,
+      "hash": "baa43180bd04"
+     },
+     "toolu_read_30000": {
+      "chars": 371,
+      "hash": "73f3b684522d"
+     }
+    },
+    "notices": [
+     {
+      "afterCall": 5,
+      "chars": 139,
+      "hash": "67664dc70416"
+     },
+     {
+      "afterCall": 8,
+      "chars": 475,
+      "hash": "716ba003008f"
+     },
+     {
+      "afterCall": 9,
+      "chars": 475,
+      "hash": "e653685dfa58"
+     },
+     {
+      "afterCall": 10,
+      "chars": 139,
+      "hash": "67664dc70416"
+     }
+    ],
+    "tokenChecks": [
+     9121,
+     18550,
+     37979,
+     33293
+    ],
+    "hooks": [
+     "SessionStart",
+     "UserPromptSubmit",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUseFailure",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUseFailure",
+     "Stop",
+     "SessionEnd"
+    ],
+    "logFields": {
+     "api-request": {
+      "fields": 31,
+      "hash": "da2e32a273f1"
+     },
+     "api-request-blob": {
+      "fields": 10,
+      "hash": "d82c2f010190"
+     },
+     "api-request-route": {
+      "fields": 4,
+      "hash": "9bcc53071db5"
+     },
+     "api-request-shape": {
+      "fields": 10,
+      "hash": "e0934ff7055e"
+     },
+     "assistant": {
+      "fields": 54,
+      "hash": "600d5859ea8a"
+     },
+     "atis-latch": {
+      "fields": 3,
+      "hash": "c3bca4ba9245"
+     },
+     "attachment": {
+      "fields": 66,
+      "hash": "7a90b0f415c9"
+     },
+     "cost-state": {
+      "fields": 22,
+      "hash": "dadb24a700b7"
+     },
+     "last-prompt": {
+      "fields": 4,
+      "hash": "838e9d3522aa"
+     },
+     "queue-operation": {
+      "fields": 5,
+      "hash": "44a17e0c37dd"
+     },
+     "system": {
+      "fields": 24,
+      "hash": "339769169311"
+     },
+     "tools-used": {
+      "fields": 3,
+      "hash": "26339f63a976"
+     },
+     "user": {
+      "fields": 55,
+      "hash": "e664da48cfeb"
+     }
+    }
+   }
+  },
+  "slow": {
+   "runs": 2,
+   "repeatable": true,
+   "summary": {
+    "exitCode": 0,
+    "systemChars": 5947,
+    "firstMessagesChars": 9816,
+    "toolChars": {
+     "Agent": 5366,
+     "Bash": 4009,
+     "Edit": 964,
+     "ListAgents": 1963,
+     "Read": 1913,
+     "ReportFindings": 2418,
+     "ScheduleWakeup": 4886,
+     "Skill": 1803,
+     "ToolSearch": 1425,
+     "Workflow": 5745,
+     "DeferredToolPlaceholder": 204,
+     "Write": 639
+    },
+    "settings": "961e2e4dda26",
+    "results": {
+     "toolu_slow": {
+      "chars": 9,
+      "hash": "e0c9be409b0d"
+     },
+     "toolu_after": {
+      "chars": 9,
+      "hash": "b5584a146411"
+     }
+    },
+    "notices": [],
+    "tokenChecks": [],
+    "hooks": [
+     "SessionStart",
+     "UserPromptSubmit",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "Stop",
+     "SessionEnd"
+    ],
+    "logFields": {
+     "api-request": {
+      "fields": 31,
+      "hash": "da2e32a273f1"
+     },
+     "api-request-blob": {
+      "fields": 10,
+      "hash": "d82c2f010190"
+     },
+     "api-request-route": {
+      "fields": 4,
+      "hash": "9bcc53071db5"
+     },
+     "api-request-shape": {
+      "fields": 10,
+      "hash": "e0934ff7055e"
+     },
+     "assistant": {
+      "fields": 53,
+      "hash": "dcf0a7bf1a37"
+     },
+     "atis-latch": {
+      "fields": 3,
+      "hash": "c3bca4ba9245"
+     },
+     "attachment": {
+      "fields": 64,
+      "hash": "2a7dda3a0c8c"
+     },
+     "cost-state": {
+      "fields": 22,
+      "hash": "dadb24a700b7"
+     },
+     "last-prompt": {
+      "fields": 4,
+      "hash": "838e9d3522aa"
+     },
+     "queue-operation": {
+      "fields": 5,
+      "hash": "44a17e0c37dd"
+     },
+     "system": {
+      "fields": 24,
+      "hash": "339769169311"
+     },
+     "tools-used": {
+      "fields": 3,
+      "hash": "26339f63a976"
+     },
+     "user": {
+      "fields": 42,
+      "hash": "badaaa50ad1a"
+     }
+    }
+   }
+  }
+ },
+ "2.1.351": {
+  "base": {
+   "runs": 3,
+   "repeatable": true,
+   "summary": {
+    "exitCode": 0,
+    "systemChars": 5947,
+    "firstMessagesChars": 9816,
+    "toolChars": {
+     "Agent": 5366,
+     "Bash": 4009,
+     "Edit": 964,
+     "ListAgents": 1963,
+     "Read": 1913,
+     "ReportFindings": 2418,
+     "ScheduleWakeup": 4886,
+     "Skill": 1803,
+     "ToolSearch": 1425,
+     "Workflow": 5745,
+     "DeferredToolPlaceholder": 204,
+     "Write": 639
+    },
+    "settings": "961e2e4dda26",
+    "results": {
+     "toolu_short": {
+      "chars": 1491,
+      "hash": "0a02567ffb8a"
+     },
+     "toolu_medium": {
+      "chars": 18892,
+      "hash": "ca7e464a7a50"
+     },
+     "toolu_long": {
+      "chars": 2210,
+      "hash": "f4f0bf19ede7"
+     },
+     "toolu_fail": {
+      "chars": 71,
+      "hash": "95993010e8a6"
+     },
+     "toolu_read_small": {
+      "chars": 535,
+      "hash": "136d4005e072"
+     },
+     "toolu_read_3000": {
+      "chars": 42791,
+      "hash": "72293ccf8503"
+     },
+     "toolu_read_6000": {
+      "chars": 87791,
+      "hash": "421ad2b49b14"
+     },
+     "toolu_read_12000": {
+      "chars": 98495,
+      "hash": "65d8efda9da0"
+     },
+     "toolu_read_chinese": {
+      "chars": 28415,
+      "hash": "baa43180bd04"
+     },
+     "toolu_read_30000": {
+      "chars": 371,
+      "hash": "73f3b684522d"
+     }
+    },
+    "notices": [
+     {
+      "afterCall": 5,
+      "chars": 139,
+      "hash": "67664dc70416"
+     },
+     {
+      "afterCall": 8,
+      "chars": 475,
+      "hash": "716ba003008f"
+     },
+     {
+      "afterCall": 9,
+      "chars": 475,
+      "hash": "e653685dfa58"
+     },
+     {
+      "afterCall": 10,
+      "chars": 139,
+      "hash": "67664dc70416"
+     }
+    ],
+    "tokenChecks": [
+     9121,
+     18550,
+     37979,
+     33293
+    ],
+    "hooks": [
+     "SessionStart",
+     "UserPromptSubmit",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUseFailure",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUseFailure",
+     "Stop",
+     "SessionEnd"
+    ],
+    "logFields": {
+     "api-request": {
+      "fields": 31,
+      "hash": "da2e32a273f1"
+     },
+     "api-request-blob": {
+      "fields": 10,
+      "hash": "d82c2f010190"
+     },
+     "api-request-route": {
+      "fields": 4,
+      "hash": "9bcc53071db5"
+     },
+     "api-request-shape": {
+      "fields": 10,
+      "hash": "e0934ff7055e"
+     },
+     "assistant": {
+      "fields": 54,
+      "hash": "600d5859ea8a"
+     },
+     "atis-latch": {
+      "fields": 3,
+      "hash": "c3bca4ba9245"
+     },
+     "attachment": {
+      "fields": 66,
+      "hash": "7a90b0f415c9"
+     },
+     "cost-state": {
+      "fields": 22,
+      "hash": "dadb24a700b7"
+     },
+     "last-prompt": {
+      "fields": 4,
+      "hash": "838e9d3522aa"
+     },
+     "queue-operation": {
+      "fields": 5,
+      "hash": "44a17e0c37dd"
+     },
+     "system": {
+      "fields": 24,
+      "hash": "339769169311"
+     },
+     "tools-used": {
+      "fields": 3,
+      "hash": "26339f63a976"
+     },
+     "user": {
+      "fields": 55,
+      "hash": "e664da48cfeb"
+     }
+    }
+   }
+  },
+  "slow": {
+   "runs": 2,
+   "repeatable": true,
+   "summary": {
+    "exitCode": 0,
+    "systemChars": 5947,
+    "firstMessagesChars": 9816,
+    "toolChars": {
+     "Agent": 5366,
+     "Bash": 4009,
+     "Edit": 964,
+     "ListAgents": 1963,
+     "Read": 1913,
+     "ReportFindings": 2418,
+     "ScheduleWakeup": 4886,
+     "Skill": 1803,
+     "ToolSearch": 1425,
+     "Workflow": 5745,
+     "DeferredToolPlaceholder": 204,
+     "Write": 639
+    },
+    "settings": "961e2e4dda26",
+    "results": {
+     "toolu_slow": {
+      "chars": 9,
+      "hash": "e0c9be409b0d"
+     },
+     "toolu_after": {
+      "chars": 9,
+      "hash": "b5584a146411"
+     }
+    },
+    "notices": [],
+    "tokenChecks": [],
+    "hooks": [
+     "SessionStart",
+     "UserPromptSubmit",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "Stop",
+     "SessionEnd"
+    ],
+    "logFields": {
+     "api-request": {
+      "fields": 31,
+      "hash": "da2e32a273f1"
+     },
+     "api-request-blob": {
+      "fields": 10,
+      "hash": "d82c2f010190"
+     },
+     "api-request-route": {
+      "fields": 4,
+      "hash": "9bcc53071db5"
+     },
+     "api-request-shape": {
+      "fields": 10,
+      "hash": "e0934ff7055e"
+     },
+     "assistant": {
+      "fields": 53,
+      "hash": "dcf0a7bf1a37"
+     },
+     "atis-latch": {
+      "fields": 3,
+      "hash": "c3bca4ba9245"
+     },
+     "attachment": {
+      "fields": 64,
+      "hash": "2a7dda3a0c8c"
+     },
+     "cost-state": {
+      "fields": 22,
+      "hash": "dadb24a700b7"
+     },
+     "last-prompt": {
+      "fields": 4,
+      "hash": "838e9d3522aa"
+     },
+     "queue-operation": {
+      "fields": 5,
+      "hash": "44a17e0c37dd"
+     },
+     "system": {
+      "fields": 24,
+      "hash": "339769169311"
+     },
+     "tools-used": {
+      "fields": 3,
+      "hash": "26339f63a976"
+     },
+     "user": {
+      "fields": 42,
+      "hash": "badaaa50ad1a"
+     }
+    }
+   }
+  }
+ },
+ "2.1.352": {
+  "base": {
+   "runs": 3,
+   "repeatable": true,
+   "summary": {
+    "exitCode": 0,
+    "systemChars": 5947,
+    "firstMessagesChars": 10119,
+    "toolChars": {
+     "Agent": 5366,
+     "Bash": 4009,
+     "Edit": 964,
+     "ListAgents": 1963,
+     "Read": 2034,
+     "ReportFindings": 2510,
+     "ScheduleWakeup": 4668,
+     "Skill": 1803,
+     "ToolSearch": 1425,
+     "Workflow": 5745,
+     "DeferredToolPlaceholder": 204,
+     "Write": 639
+    },
+    "settings": "961e2e4dda26",
+    "results": {
+     "toolu_short": {
+      "chars": 1491,
+      "hash": "0a02567ffb8a"
+     },
+     "toolu_medium": {
+      "chars": 18892,
+      "hash": "ca7e464a7a50"
+     },
+     "toolu_long": {
+      "chars": 2210,
+      "hash": "f4f0bf19ede7"
+     },
+     "toolu_fail": {
+      "chars": 71,
+      "hash": "95993010e8a6"
+     },
+     "toolu_read_small": {
+      "chars": 535,
+      "hash": "136d4005e072"
+     },
+     "toolu_read_3000": {
+      "chars": 42791,
+      "hash": "72293ccf8503"
+     },
+     "toolu_read_6000": {
+      "chars": 87791,
+      "hash": "421ad2b49b14"
+     },
+     "toolu_read_12000": {
+      "chars": 98495,
+      "hash": "65d8efda9da0"
+     },
+     "toolu_read_chinese": {
+      "chars": 28415,
+      "hash": "baa43180bd04"
+     },
+     "toolu_read_30000": {
+      "chars": 371,
+      "hash": "73f3b684522d"
+     }
+    },
+    "notices": [
+     {
+      "afterCall": 5,
+      "chars": 139,
+      "hash": "67664dc70416"
+     },
+     {
+      "afterCall": 8,
+      "chars": 475,
+      "hash": "716ba003008f"
+     },
+     {
+      "afterCall": 9,
+      "chars": 475,
+      "hash": "e653685dfa58"
+     },
+     {
+      "afterCall": 10,
+      "chars": 139,
+      "hash": "67664dc70416"
+     }
+    ],
+    "tokenChecks": [
+     18550,
+     37979,
+     33293
+    ],
+    "hooks": [
+     "SessionStart",
+     "UserPromptSubmit",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUseFailure",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUseFailure",
+     "Stop",
+     "SessionEnd"
+    ],
+    "logFields": {
+     "api-request": {
+      "fields": 31,
+      "hash": "da2e32a273f1"
+     },
+     "api-request-blob": {
+      "fields": 10,
+      "hash": "d82c2f010190"
+     },
+     "api-request-route": {
+      "fields": 4,
+      "hash": "9bcc53071db5"
+     },
+     "api-request-shape": {
+      "fields": 10,
+      "hash": "e0934ff7055e"
+     },
+     "assistant": {
+      "fields": 54,
+      "hash": "600d5859ea8a"
+     },
+     "atis-latch": {
+      "fields": 3,
+      "hash": "c3bca4ba9245"
+     },
+     "attachment": {
+      "fields": 66,
+      "hash": "7a90b0f415c9"
+     },
+     "cost-state": {
+      "fields": 22,
+      "hash": "dadb24a700b7"
+     },
+     "last-prompt": {
+      "fields": 4,
+      "hash": "838e9d3522aa"
+     },
+     "queue-operation": {
+      "fields": 5,
+      "hash": "44a17e0c37dd"
+     },
+     "system": {
+      "fields": 24,
+      "hash": "339769169311"
+     },
+     "tools-used": {
+      "fields": 3,
+      "hash": "26339f63a976"
+     },
+     "user": {
+      "fields": 55,
+      "hash": "e664da48cfeb"
+     }
+    }
+   }
+  },
+  "slow": {
+   "runs": 2,
+   "repeatable": true,
+   "summary": {
+    "exitCode": 0,
+    "systemChars": 5947,
+    "firstMessagesChars": 10119,
+    "toolChars": {
+     "Agent": 5366,
+     "Bash": 4009,
+     "Edit": 964,
+     "ListAgents": 1963,
+     "Read": 2034,
+     "ReportFindings": 2510,
+     "ScheduleWakeup": 4668,
+     "Skill": 1803,
+     "ToolSearch": 1425,
+     "Workflow": 5745,
+     "DeferredToolPlaceholder": 204,
+     "Write": 639
+    },
+    "settings": "961e2e4dda26",
+    "results": {
+     "toolu_slow": {
+      "chars": 9,
+      "hash": "e0c9be409b0d"
+     },
+     "toolu_after": {
+      "chars": 9,
+      "hash": "b5584a146411"
+     }
+    },
+    "notices": [],
+    "tokenChecks": [],
+    "hooks": [
+     "SessionStart",
+     "UserPromptSubmit",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "Stop",
+     "SessionEnd"
+    ],
+    "logFields": {
+     "api-request": {
+      "fields": 31,
+      "hash": "da2e32a273f1"
+     },
+     "api-request-blob": {
+      "fields": 10,
+      "hash": "d82c2f010190"
+     },
+     "api-request-route": {
+      "fields": 4,
+      "hash": "9bcc53071db5"
+     },
+     "api-request-shape": {
+      "fields": 10,
+      "hash": "e0934ff7055e"
+     },
+     "assistant": {
+      "fields": 53,
+      "hash": "dcf0a7bf1a37"
+     },
+     "atis-latch": {
+      "fields": 3,
+      "hash": "c3bca4ba9245"
+     },
+     "attachment": {
+      "fields": 64,
+      "hash": "2a7dda3a0c8c"
+     },
+     "cost-state": {
+      "fields": 22,
+      "hash": "dadb24a700b7"
+     },
+     "last-prompt": {
+      "fields": 4,
+      "hash": "838e9d3522aa"
+     },
+     "queue-operation": {
+      "fields": 5,
+      "hash": "44a17e0c37dd"
+     },
+     "system": {
+      "fields": 24,
+      "hash": "339769169311"
+     },
+     "tools-used": {
+      "fields": 3,
+      "hash": "26339f63a976"
+     },
+     "user": {
+      "fields": 42,
+      "hash": "badaaa50ad1a"
+     }
+    }
+   }
+  }
+ },
+ "2.1.354": {
+  "base": {
+   "runs": 3,
+   "repeatable": true,
+   "summary": {
+    "exitCode": 0,
+    "systemChars": 5947,
+    "firstMessagesChars": 10047,
+    "toolChars": {
+     "Agent": 5366,
+     "Bash": 4009,
+     "Edit": 964,
+     "ListAgents": 1963,
+     "Read": 2034,
+     "ReportFindings": 2510,
+     "ScheduleWakeup": 4668,
+     "Skill": 1803,
+     "ToolSearch": 1425,
+     "Workflow": 5745,
+     "DeferredToolPlaceholder": 204,
+     "Write": 639
+    },
+    "settings": "961e2e4dda26",
+    "results": {
+     "toolu_short": {
+      "chars": 1491,
+      "hash": "0a02567ffb8a"
+     },
+     "toolu_medium": {
+      "chars": 18892,
+      "hash": "ca7e464a7a50"
+     },
+     "toolu_long": {
+      "chars": 2210,
+      "hash": "f4f0bf19ede7"
+     },
+     "toolu_fail": {
+      "chars": 71,
+      "hash": "95993010e8a6"
+     },
+     "toolu_read_small": {
+      "chars": 535,
+      "hash": "136d4005e072"
+     },
+     "toolu_read_3000": {
+      "chars": 42791,
+      "hash": "72293ccf8503"
+     },
+     "toolu_read_6000": {
+      "chars": 87791,
+      "hash": "421ad2b49b14"
+     },
+     "toolu_read_12000": {
+      "chars": 98495,
+      "hash": "65d8efda9da0"
+     },
+     "toolu_read_chinese": {
+      "chars": 28415,
+      "hash": "baa43180bd04"
+     },
+     "toolu_read_30000": {
+      "chars": 371,
+      "hash": "73f3b684522d"
+     }
+    },
+    "notices": [
+     {
+      "afterCall": 5,
+      "chars": 139,
+      "hash": "67664dc70416"
+     },
+     {
+      "afterCall": 8,
+      "chars": 475,
+      "hash": "716ba003008f"
+     },
+     {
+      "afterCall": 9,
+      "chars": 475,
+      "hash": "e653685dfa58"
+     },
+     {
+      "afterCall": 10,
+      "chars": 139,
+      "hash": "67664dc70416"
+     }
+    ],
+    "tokenChecks": [
+     18550,
+     37979,
+     33293
+    ],
+    "hooks": [
+     "SessionStart",
+     "UserPromptSubmit",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUseFailure",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUseFailure",
+     "Stop",
+     "SessionEnd"
+    ],
+    "logFields": {
+     "api-request": {
+      "fields": 31,
+      "hash": "da2e32a273f1"
+     },
+     "api-request-blob": {
+      "fields": 10,
+      "hash": "d82c2f010190"
+     },
+     "api-request-route": {
+      "fields": 4,
+      "hash": "9bcc53071db5"
+     },
+     "api-request-shape": {
+      "fields": 10,
+      "hash": "e0934ff7055e"
+     },
+     "assistant": {
+      "fields": 54,
+      "hash": "600d5859ea8a"
+     },
+     "atis-latch": {
+      "fields": 3,
+      "hash": "c3bca4ba9245"
+     },
+     "attachment": {
+      "fields": 66,
+      "hash": "7a90b0f415c9"
+     },
+     "cost-state": {
+      "fields": 22,
+      "hash": "dadb24a700b7"
+     },
+     "last-prompt": {
+      "fields": 4,
+      "hash": "838e9d3522aa"
+     },
+     "queue-operation": {
+      "fields": 5,
+      "hash": "44a17e0c37dd"
+     },
+     "system": {
+      "fields": 24,
+      "hash": "339769169311"
+     },
+     "tools-used": {
+      "fields": 3,
+      "hash": "26339f63a976"
+     },
+     "user": {
+      "fields": 55,
+      "hash": "e664da48cfeb"
+     }
+    }
+   }
+  },
+  "slow": {
+   "runs": 2,
+   "repeatable": true,
+   "summary": {
+    "exitCode": 0,
+    "systemChars": 5947,
+    "firstMessagesChars": 10047,
+    "toolChars": {
+     "Agent": 5366,
+     "Bash": 4009,
+     "Edit": 964,
+     "ListAgents": 1963,
+     "Read": 2034,
+     "ReportFindings": 2510,
+     "ScheduleWakeup": 4668,
+     "Skill": 1803,
+     "ToolSearch": 1425,
+     "Workflow": 5745,
+     "DeferredToolPlaceholder": 204,
+     "Write": 639
+    },
+    "settings": "961e2e4dda26",
+    "results": {
+     "toolu_slow": {
+      "chars": 9,
+      "hash": "e0c9be409b0d"
+     },
+     "toolu_after": {
+      "chars": 9,
+      "hash": "b5584a146411"
+     }
+    },
+    "notices": [],
+    "tokenChecks": [],
+    "hooks": [
+     "SessionStart",
+     "UserPromptSubmit",
+     "PreToolUse",
+     "PostToolUse",
+     "PreToolUse",
+     "PostToolUse",
+     "Stop",
+     "SessionEnd"
+    ],
+    "logFields": {
+     "api-request": {
+      "fields": 31,
+      "hash": "da2e32a273f1"
+     },
+     "api-request-blob": {
+      "fields": 10,
+      "hash": "d82c2f010190"
+     },
+     "api-request-route": {
+      "fields": 4,
+      "hash": "9bcc53071db5"
+     },
+     "api-request-shape": {
+      "fields": 10,
+      "hash": "e0934ff7055e"
+     },
+     "assistant": {
+      "fields": 53,
+      "hash": "dcf0a7bf1a37"
+     },
+     "atis-latch": {
+      "fields": 3,
+      "hash": "c3bca4ba9245"
+     },
+     "attachment": {
+      "fields": 64,
+      "hash": "2a7dda3a0c8c"
+     },
+     "cost-state": {
+      "fields": 22,
+      "hash": "dadb24a700b7"
+     },
+     "last-prompt": {
+      "fields": 4,
+      "hash": "838e9d3522aa"
+     },
+     "queue-operation": {
+      "fields": 5,
+      "hash": "44a17e0c37dd"
+     },
+     "system": {
+      "fields": 24,
+      "hash": "339769169311"
+     },
+     "tools-used": {
+      "fields": 3,
+      "hash": "26339f63a976"
+     },
+     "user": {
+      "fields": 42,
+      "hash": "badaaa50ad1a"
+     }
+    }
+   }
+  }
+ }
+}
