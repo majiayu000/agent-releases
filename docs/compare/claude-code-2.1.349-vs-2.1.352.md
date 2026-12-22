@@ -17,7 +17,7 @@ Claude Code 的 [issue #118276](https://github.com/anthropics/claude-code/issues
 | 4 条短命令的结果 | 基准 | 相同 | 相同 | 相同 | 相同 |
 | 6 个文件的读取结果 | 基准 | 相同 | 相同 | 相同 | 相同 |
 | 100 秒慢命令及其后一条的结果 | 基准 | 相同 | 相同 | 相同 | 相同 |
-| 会话中自动插入的提醒 | 1 条 | 相同 | 相同 | 相同 | 相同 |
+| 会话中自动插入的提醒 | 4 条 | 相同 | 相同 | 相同 | 相同 |
 | hook 触发的次数和顺序 | 基准 | 相同 | 相同 | 相同 | 相同 |
 | 会话日志的字段 | 基准 | 相同 | 相同 | 相同 | 相同 |
 | 系统提示词（字符） | 5,947 | 5,947 | 5,947 | 5,947 | 5,947 |
@@ -71,7 +71,7 @@ This does not show that faster usage is imagined. It shows that, within what we 
 
 **Why these versions.** [Issue #118276](https://github.com/anthropics/claude-code/issues/118276) reports about three times the context growth since 2.1.351, also on 2.1.352, with 2.1.349 normal. On the day of the test, npm's `stable` tag was 2.1.352. We added 2.1.350, 2.1.351 and 2.1.354 to see where changes began.
 
-**Same in all five versions:** the results of 4 short commands, 6 file reads, a 100-second command and the one after it; the one reminder the client added; the order and number of hook events; the session log fields.
+**Same in all five versions:** the results of 4 short commands, 6 file reads, a 100-second command and the one after it; the four reminders the client added; the order and number of hook events; the session log fields.
 
 **New in 2.1.352** (2.1.350 and 2.1.351 matched 2.1.349):
 
