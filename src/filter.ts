@@ -25,7 +25,7 @@ function isFixBullet(bullet: string): boolean {
 }
 
 /** Fenced examples are not release changes or section headings. */
-function* proseLines(notes: string): Generator<string> {
+export function* proseLines(notes: string): Generator<string> {
   let fence: string | undefined;
   for (const raw of notes.split("\n")) {
     // split("\n") leaves the CR of a CRLF line ending; it is not fence info.
