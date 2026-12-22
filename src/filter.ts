@@ -28,7 +28,9 @@ function isFixBullet(bullet: string): boolean {
 function* proseLines(notes: string): Generator<string> {
   let fence: string | undefined;
   for (const raw of notes.split("\n")) {
-    const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(raw);
+    // split("\n") leaves the CR of a CRLF line ending; it is not fence info.
+    const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
+    const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
     if (fence) {
       if (match?.[1]?.startsWith(fence) && !match[2]!.trim()) fence = undefined;
       continue;

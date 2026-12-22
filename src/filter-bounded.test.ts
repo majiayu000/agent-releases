@@ -27,3 +27,10 @@ test("a fence-only list is not structured release notes", () => {
   expect(() => isNotable("~~~md\n- fake feature\n~~~")).toThrow("No structured release changes");
   expect(isNotable("~~~md\n- fake feature\n~~~\n- Fixed timeout")).toBe(false);
 });
+
+test("CRLF fences keep sample bullets out of release changes", () => {
+  const notes = ["## Fixes", "- Fixed timeout", "```md", "## Features", "- Add fake pane", "```", "- Add hidden fix detail", "## Features", "- Add real mode"].join("\r\n");
+  expect(pickBullets(notes)).toEqual(["Add real mode"]);
+  expect(() => isNotable(["~~~md", "- fake feature", "~~~"].join("\r\n"))).toThrow("No structured release changes");
+  expect(pickBullets(["## Features", "- Add export mode", "- Add history pane"].join("\r\n"))).toEqual(["Add export mode", "Add history pane"]);
+});
