@@ -46,3 +46,18 @@ test("indented excluded headings alone do not qualify as notable", () => {
   }
   expect(pickBullets("## Features\n    ## Fixes\n- Added export mode")).toEqual(["Added export mode"]);
 });
+
+test("standard plus-marked and parenthesized ordered release lists remain structured", () => {
+  for (const marker of ["+", "1)", "12)"]) {
+    const notes = marker + " Added export mode";
+    expect(isNotable(notes)).toBe(true);
+    expect(pickBullets(notes)).toEqual(["Added export mode"]);
+    expect(isNotable(marker + " Fixed export timeout")).toBe(false);
+  }
+});
+
+test("additional list markers preserve section and fence exclusions", () => {
+  const notes = ["## Fixes", "+ Added missing null check", "### Windows", "1) Added missing lock", "## Features", "~~~md", "+ Added fake pane", "2) Added fake menu", "~~~", "  + Added export mode", "  2) Added history pane", "- Existing feature"].join("\n");
+  expect(pickBullets(notes, 2)).toEqual(["Added export mode", "Added history pane"]);
+  expect(pickBullets(notes, Infinity)).toEqual(["Added export mode", "Added history pane", "Existing feature"]);
+});

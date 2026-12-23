@@ -45,6 +45,9 @@ export function* proseLines(notes: string, maskFences = false): Generator<string
   }
 }
 
+// Common Markdown unordered and ordered markers; classification and extraction agree.
+const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+(?:-\s+)?/;
+
 export function pickBullets(notes: string, max = 3): string[] {
   const features: string[] = [];
   let excludedDepth: number | null = null;
@@ -57,8 +60,8 @@ export function pickBullets(notes: string, max = 3): string[] {
       excludedDepth = EXCLUDED_HEADING.test(title) ? level : null;
       continue;
     }
-    if (excludedDepth !== null || !/^\s*(?:[-*]|\d+\.)\s+/.test(raw)) continue;
-    const bullet = raw.replace(/^\s*(?:[-*]|\d+\.)\s+(?:-\s+)?/, "").trim();
+    if (excludedDepth !== null || !LIST_ITEM.test(raw)) continue;
+    const bullet = raw.replace(LIST_ITEM, "").trim();
     if (!bullet || isFixBullet(bullet) || META_BULLET.test(featureProse(bullet))) continue;
     features.push(bullet);
     // Negative and noninteger limits retain the original Array.slice semantics.
@@ -71,7 +74,7 @@ export function isNotable(notes: string): boolean {
   if (!notes.trim()) throw new Error("Empty release notes: cannot decide whether to skip");
   let structured = false;
   for (const raw of proseLines(notes)) {
-    if (/^\s*(?:[-*]|\d+\.)\s+/.test(raw)) { structured = true; break; }
+    if (LIST_ITEM.test(raw)) { structured = true; break; }
   }
   if (!structured) throw new Error("No structured release changes: review before skipping");
   return pickBullets(notes, 1).length > 0;
