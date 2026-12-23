@@ -161,7 +161,7 @@ function extractNotes(chunk: string): string {
   const md: string[] = [];
   let markdownItems = 0;
   for (const line of proseLines(chunk)) {
-    const match = /^ {0,3}(#{1,6})[ \t]+(.+)$|^[-*]\s+(.+)$/.exec(line);
+    const match = /^ {0,3}(#{1,6})[ \t]+(.+)$|^(?:[-*]\s+| {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]+)(.+)$/.exec(line);
     if (!match) continue;
     if (match[1]) {
       if (md.length === 0 && /^Grok Build\s+v?\d+\.\d+\.\d+/i.test(match[2]!)) continue;

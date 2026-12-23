@@ -45,3 +45,30 @@ test("Fenced examples do not create subsection headings or release bullets", () 
   expect(pickBullets(notes)).toEqual(["Added a new model"]);
   expect(notes).not.toContain("Example only");
 });
+
+test("Markdown fallback retains top-level ordered and indented list markers", () => {
+  const notes = parseVersionBlocks([
+    "## Grok Build 1.2.0",
+    "### Bug Fixes",
+    "  1. Cursor no longer jumps",
+    "### Features",
+    "  - Added a new model",
+    "2. Added a new command",
+    "  * Added a new panel",
+    "   3) Added a new option",
+    "- Added an explicit plain note",
+    "-\u00a0Legacy nonbreaking space",
+    "    - Indented example",
+    "~~~markdown",
+    "  4. Fenced example",
+    "~~~",
+  ].join("\n"))[0]!.notes;
+  expect(pickBullets(notes, 10)).toEqual([
+    "Added a new model", "Added a new command",
+    "Added a new panel", "Added a new option", "Added an explicit plain note",
+    "Legacy nonbreaking space",
+  ]);
+  expect(notes).toContain("### Bug Fixes\n- Cursor no longer jumps");
+  expect(notes).not.toContain("Indented example");
+  expect(notes).not.toContain("Fenced example");
+});
