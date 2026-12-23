@@ -51,11 +51,24 @@ const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+(?:-\s+)?/;
 export function pickBullets(notes: string, max = 3): string[] {
   const features: string[] = [];
   let excludedDepth: number | null = null;
-  for (const raw of proseLines(notes)) {
-    const heading = raw.match(/^ {0,3}(#{1,6})[ \t]+(.+)/);
+  let paragraph: string | null = null;
+  // Mask fences so an underline after a fenced block cannot complete the
+  // preceding paragraph as a Setext heading.
+  for (const raw of proseLines(notes, true)) {
+    const atx = raw.match(/^ {0,3}(#{1,6})[\t ]+(.+)/);
+    const underline = raw.match(/^ {0,3}(=+|-+)[ \t]*\r?$/);
+    const heading: { level: number; title: string } | null = atx
+      ? { level: atx[1]!.length, title: atx[2]!.trim() }
+      : underline && paragraph !== null
+        ? { level: underline[1]!.startsWith("=") ? 1 : 2, title: paragraph }
+        : null;
+    const text = raw.trim();
+    // Only ordinary paragraph text can be a Setext title, not another block.
+    paragraph = !heading && /^ {0,3}[^ 	#<>]/.test(raw) && text &&
+      !LIST_ITEM.test(raw) && !/^(?:={1,}|-{1,}|[*_]{3,})$/.test(text)
+      ? (paragraph === null ? text : paragraph + " " + text) : null;
     if (heading) {
-      const level = heading[1]!.length;
-      const title = heading[2]!.trim();
+      const { level, title } = heading;
       if (excludedDepth !== null && level > excludedDepth) continue;
       excludedDepth = EXCLUDED_HEADING.test(title) ? level : null;
       continue;
