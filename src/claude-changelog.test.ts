@@ -60,3 +60,19 @@ test("an empty changelog is fetched only once per release lookup", async () => {
     globalThis.fetch = original;
   }
 });
+
+test("a version heading may use optional Markdown closing hashes", async () => {
+  const md = "## 2.0.1 ###\r\n- Added project picker\r\n## 2.0.0 ##\r\n- Older change";
+  expect(await readNotes(md)).toBe("- Added project picker");
+});
+
+test("an empty level-two heading ends the selected release section", async () => {
+  const md = "## 2.0.1\n- Added project picker\n##\nUnrelated footer\n### Details";
+  expect(await readNotes(md)).toBe("- Added project picker");
+});
+
+test("nested headings and hash-like nonheadings remain in notes", async () => {
+  const section = "- Added project picker\n### Detail\n##not a heading\n- Tail";
+  expect(await readNotes("## 2.0.1 ##\n" + section + "\n## 2.0.0\n- Older")).toBe(section);
+  expect(await readNotes("## 2.0.1##\n- Not the version header")).toBe("See changelog");
+});

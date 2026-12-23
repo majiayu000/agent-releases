@@ -139,7 +139,7 @@ function extractChangelogSection(md: string, version: string): string | null {
   // Track the opener so a shorter run or a different marker cannot close it.
   let fence: string | undefined;
   let start: number | undefined;
-  for (const match of md.matchAll(/^ {0,3}(`{3,}|~{3,}|##(?=[ \t]))(.*)$/gm)) {
+  for (const match of md.matchAll(/^ {0,3}(`{3,}|~{3,}|##(?=[ \t]|$))(.*)$/gm)) {
     const marker = match[1]!;
     const tail = match[2]!;
     if (fence) {
@@ -148,7 +148,7 @@ function extractChangelogSection(md: string, version: string): string | null {
       if (!marker.startsWith("`") || !tail.includes("`")) fence = marker;
     } else if (start !== undefined) {
       return md.slice(start, match.index).trim();
-    } else if (tail.trim() === version) {
+    } else if (tail.trim().replace(/[ \t]+#+$/, "") === version) {
       start = match.index + match[0].length;
     }
   }
