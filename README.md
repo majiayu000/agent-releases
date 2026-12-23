@@ -16,6 +16,13 @@
 这里会跳过纯修复版本，不能代替完整更新日志，也不代表厂商发布渠道。中文解读有疑问时，先核对产品、版本和原文，再在 [Issues](https://github.com/majiayu000/agent-releases/issues) 附公开来源反馈。
 
 想运行发布器，先读 [VPS 只读预览](docs/vps.md)。阅读更新不需要部署服务；预览和正式发布的区别见下方运行方式。
+
+## 版本对比
+
+发布说明不会写客户端实际发给模型的内容变了没有。`src/compare` 让两个版本对着本机的模拟接口跑同一套命令，再比较它们发出的内容，不调用真实模型。
+
+- [Claude Code 2.1.349 与 2.1.352](docs/compare/claude-code-2.1.349-vs-2.1.352.md)（2026-12-22）：命令和读文件的结果完全一样，变的是几处说明文字。
+
 ## 当前运行方式
 
 AaITR VPS 上的 `agent-releases.timer` 每小时第 17 分钟检查更新；SQLite 的 `cursors` 保存处理进度，`publications` 保存发布状态。Cloudflare 定时器关闭且保持预览配置，D1 和旧 `publication-state` 分支只保留迁移历史。
