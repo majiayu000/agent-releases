@@ -29,3 +29,13 @@ test("Grok notes decode one HTML entity layer without changing literal examples"
   expect(notes("<ul><li>Use <code>&amp;lt;item&amp;gt;</code> &amp; compare &lt;item&gt; to &quot;name&quot;.</li></ul>"))
     .toBe('## Grok Build 1.2.3\n- Use &lt;item&gt; & compare <item> to "name".');
 });
+
+test("Grok notes render HTML numeric references and nonbreaking spaces like the browser", () => {
+  expect(notes("<h3>What&#x27;s new</h3><ul><li>Can&#39;t lose &nbsp; spacing &#x1F680; &#128640;.</li></ul>"))
+    .toBe("## Grok Build 1.2.3\n### What's new\n- Can't lose spacing 🚀 🚀.");
+});
+
+test("Grok notes preserve escaped numeric examples and replace invalid scalar references", () => {
+  expect(notes("<ul><li>Literal &amp;#39; &amp;#x41;, valid &#x41;, invalid &#0; &#xD800; &#1114112;.</li></ul>"))
+    .toBe("## Grok Build 1.2.3\n- Literal &#39; &#x41;, valid A, invalid � � �.");
+});
