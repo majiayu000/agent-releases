@@ -34,3 +34,15 @@ test("CRLF fences keep sample bullets out of release changes", () => {
   expect(() => isNotable(["~~~md", "- fake feature", "~~~"].join("\r\n"))).toThrow("No structured release changes");
   expect(pickBullets(["## Features", "- Add export mode", "- Add history pane"].join("\r\n"))).toEqual(["Add export mode", "Add history pane"]);
 });
+
+test("indented ATX headings preserve excluded subsections and reopen features", () => {
+  const notes = ["  ## Bug Fixes", "- Startup history pane resets unexpectedly", "   ### Windows", "- Terminal hangs when reopening", " ## Features", "- Added export mode"].join("\n");
+  expect(pickBullets(notes)).toEqual(["Added export mode"]);
+});
+
+test("indented excluded headings alone do not qualify as notable", () => {
+  for (const indent of [" ", "  ", "   "]) {
+    expect(isNotable(indent + "## Fixes\n- Improved startup reliability in export mode")).toBe(false);
+  }
+  expect(pickBullets("## Features\n    ## Fixes\n- Added export mode")).toEqual(["Added export mode"]);
+});
