@@ -21,3 +21,21 @@ test("a missing App closing tag still fails after nested list items", () => {
   expect(() => parseCodexAppEntries(entry("12", "<ul><LI>Added command</LI></ul>").slice(0, -5)))
     .toThrow("unclosed li");
 });
+
+test("App entry IDs and topics use real attributes, not similarly named attributes or quoted prose", () => {
+  const valid = '<li data-id="other" title=\'id="other" data-codex-topics="other"\' id="codex-2026-09-12-app" data-codex-topics="codex-app">' +
+    '<h3>Codex app 26.912</h3><article>Real release notes</article></li>';
+  const unrelated = '<li data-id="codex-2026-09-11-app" data-data-codex-topics="codex-app">' +
+    '<h3>Not a release</h3><article>Metadata only</article></li>';
+  expect(parseCodexAppEntries(valid + unrelated).map(r => [r.version, r.notes])).toEqual([
+    ["codex-2026-09-12-app", "- Real release notes"],
+  ]);
+});
+
+test("valid HTML quoting and greater-than in entry metadata do not hide release entries", () => {
+  const html = '<li title="A > B" id=\'codex-2026-09-12-app\' data-codex-topics=\'codex-cli, codex-app\'>' +
+    '<h3>Codex app 26.912</h3><article>Real release notes</article></li>' + entry("11", "Earlier notes");
+  expect(parseCodexAppEntries(html).map(r => r.version)).toEqual([
+    "codex-2026-09-12-app", "codex-2026-09-11-app",
+  ]);
+});
