@@ -61,3 +61,14 @@ test("additional list markers preserve section and fence exclusions", () => {
   expect(pickBullets(notes, 2)).toEqual(["Added export mode", "Added history pane"]);
   expect(pickBullets(notes, Infinity)).toEqual(["Added export mode", "Added history pane", "Existing feature"]);
 });
+
+test("Setext release sections suppress bug-fix bullets and reopen feature sections", () => {
+  const notes = ["Bug Fixes", "---------", "- Added missing shutdown command", "Features", "--------", "- Added export mode"].join("\n");
+  expect(pickBullets(notes)).toEqual(["Added export mode"]);
+  expect(isNotable("Bug Fixes\n=========\n- Added missing shutdown command")).toBe(false);
+});
+
+test("Setext underlines respect blank lines, fenced examples and existing hierarchy", () => {
+  const notes = ["## Fixes", "- Added missing lock", "### Windows", "- Added missing timeout", " Features ", " -----", "- Added export mode", "Documentation", "", "-----", "- Added history pane", "Bug Fixes", "~~~md", "-----", "~~~", "-----", "- Added real pane"].join("\r\n");
+  expect(pickBullets(notes, Infinity)).toEqual(["Added export mode", "Added history pane", "Added real pane"]);
+});
