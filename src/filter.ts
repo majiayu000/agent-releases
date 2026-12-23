@@ -47,7 +47,7 @@ export function pickBullets(notes: string, max = 3): string[] {
   const features: string[] = [];
   let excludedDepth: number | null = null;
   for (const raw of proseLines(notes)) {
-    const heading = raw.match(/^(#{1,6})\s+(.+)/);
+    const heading = raw.match(/^ {0,3}(#{1,6})[ \t]+(.+)/);
     if (heading) {
       const level = heading[1]!.length;
       const title = heading[2]!.trim();
