@@ -32,3 +32,13 @@ test("empty feature paragraphs still fall back to prose; fix sections retain all
   expect(articleToNotes("<h3>Editor</h3><p>&nbsp;</p><div>Fallback.</div><h3>Bug fixes</h3><ul><li>One.</li><li>Two.</li></ul>"))
     .toBe("- Editor: Fallback.\n## Bug Fixes\n- Fixed One.\n- Fixed Two.");
 });
+
+test("Codex App notes preserve literal entity examples after one decoding pass", () => {
+  expect(articleToNotes("<h3>Editor</h3><p>Use &amp;lt;tag&amp;gt;, &amp;#39;, &amp;#x41;, &lt;b&gt;, &#39;, &#x41; and &quot;text&quot;.</p>"))
+    .toBe("- Editor: Use &lt;tag&gt;, &#39;, &#x41;, <b>, ', A and \"text\".");
+});
+
+test("Codex App notes preserve valid supplementary characters and replace invalid numeric references", () => {
+  expect(articleToNotes("<h3>Editor</h3><p>Valid &#x1F680; &#128640;; invalid &#0; &#xD800; &#1114112; &#x110000;.</p>"))
+    .toBe("- Editor: Valid 🚀 🚀; invalid � � � �.");
+});
