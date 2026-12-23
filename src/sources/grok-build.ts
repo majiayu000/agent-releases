@@ -67,10 +67,13 @@ export function parseVersionBlocks(html: string): Release[] {
   // Strip scripts/styles to reduce noise
   // Next.js / React SSR inserts empty comments between text nodes, e.g.
   // `Grok Build <!-- -->1.0.25` and `v<!-- -->1.0.25`. Strip before match.
-  const cleaned = html
+  const stripped = html
     .replace(/<script[\s\S]*?<\/script>/gi, "\n")
     .replace(/<style[\s\S]*?<\/style>/gi, "\n")
     .replace(/<!--[\s\S]*?-->/g, "");
+  // Ignore fenced examples in every version-marker path and note extraction.
+  // Mask rather than collapse lines so document order and boundaries survive.
+  const cleaned = [...proseLines(stripped, true)].join("\n");
 
   type Hit = { version: string; index: number };
   const hits: Hit[] = [];
@@ -160,7 +163,8 @@ function extractNotes(chunk: string): string {
   // The outer release heading is metadata, not a note section.
   const md: string[] = [];
   let markdownItems = 0;
-  for (const line of proseLines(chunk)) {
+  for (const raw of proseLines(chunk)) {
+    const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
     const match = /^ {0,3}(#{1,6})[ \t]+(.+)$|^(?:[-*]\s+| {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]+)(.+)$/.exec(line);
     if (!match) continue;
     if (match[1]) {
