@@ -24,11 +24,30 @@ function isFixBullet(bullet: string): boolean {
   return FIX_PREFIX.test(prose) || /^修复/.test(prose) || REGRESSION.test(prose);
 }
 
+/** Fenced examples are not release changes or section headings. */
+export function* proseLines(notes: string): Generator<string> {
+  let fence: string | undefined;
+  for (const raw of notes.split("\n")) {
+    // split("\n") leaves the CR of a CRLF line ending; it is not fence info.
+    const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
+    const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (match?.[1]?.startsWith(fence) && !match[2]!.trim()) fence = undefined;
+      continue;
+    }
+    if (match && (!match[1]!.startsWith("`") || !match[2]!.includes("`"))) {
+      fence = match[1]!;
+      continue;
+    }
+    yield raw;
+  }
+}
+
 export function pickBullets(notes: string, max = 3): string[] {
   const features: string[] = [];
   let excludedDepth: number | null = null;
-  for (const raw of notes.split("\n")) {
-    const heading = raw.match(/^(#{1,6})\s+(.+)/);
+  for (const raw of proseLines(notes)) {
+    const heading = raw.match(/^ {0,3}(#{1,6})[ \t]+(.+)/);
     if (heading) {
       const level = heading[1]!.length;
       const title = heading[2]!.trim();
@@ -48,7 +67,11 @@ export function pickBullets(notes: string, max = 3): string[] {
 
 export function isNotable(notes: string): boolean {
   if (!notes.trim()) throw new Error("Empty release notes: cannot decide whether to skip");
-  if (!/^\s*(?:[-*]|\d+\.)\s+/m.test(notes)) throw new Error("No structured release changes: review before skipping");
+  let structured = false;
+  for (const raw of proseLines(notes)) {
+    if (/^\s*(?:[-*]|\d+\.)\s+/.test(raw)) { structured = true; break; }
+  }
+  if (!structured) throw new Error("No structured release changes: review before skipping");
   return pickBullets(notes, 1).length > 0;
 }
 
