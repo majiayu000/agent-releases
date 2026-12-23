@@ -74,8 +74,8 @@ export function parseCodexAppEntries(html: string): Release[] {
     .replace(/<!--[\s\S]*?-->/g, "");
 
   const releases: Release[] = [];
-  // Only open tags that already mention codex-app — avoids scanning every nested <li>.
-  const openRe = /<li\b([^>]*data-codex-topics="[^"]*codex-app[^"]*"[^>]*)>/gi;
+  // Consume quoted values before the tag boundary; `>` inside metadata is text.
+  const openRe = /<li(?=[\s>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
   let om: RegExpExecArray | null;
   while ((om = openRe.exec(cleaned)) !== null) {
     const attrs = om[1] ?? "";
@@ -141,8 +141,12 @@ export function compareChangelogIds(a: string, b: string): number {
 }
 
 function attr(attrs: string, name: string): string | null {
-  const m = attrs.match(new RegExp(`\\b${name}="([^"]*)"`, "i"));
-  return m?.[1] ?? null;
+  // Tokenize complete attribute values before checking the name, so `data-id`
+  // and attribute-like text inside quoted metadata cannot impersonate `id`.
+  for (const [, key, double, single, bare] of attrs.matchAll(/\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+    if (key?.toLowerCase() === name) return double ?? single ?? bare ?? null;
+  }
+  return null;
 }
 
 function textBetween(html: string, open: RegExp, close: RegExp): string | null {
