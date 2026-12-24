@@ -156,11 +156,11 @@ function extractNotes(chunk: string): string {
   let markdownItems = 0;
   for (const raw of proseLines(chunk)) {
     const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
-    const match = /^ {0,3}(#{1,6})[ \t]+(.+)$|^(?:[-*]\s+| {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]+)(.+)$/.exec(line);
+    const match = /^ {0,3}(#{1,6})(?:[ \t]+(.*))?$|^(?:[-*]\s+| {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]+)(.+)$/.exec(line);
     if (!match) continue;
     if (match[1]) {
-      if (md.length === 0 && /^Grok Build\s+v?\d+\.\d+\.\d+/i.test(match[2]!)) continue;
-      md.push(`${match[1]} ${match[2]!.trim()}`);
+      if (md.length === 0 && /^Grok Build\s+v?\d+\.\d+\.\d+/i.test(match[2] ?? "")) continue;
+      md.push(match[2]?.trim() ? `${match[1]} ${match[2].trim()}` : match[1]);
     } else {
       md.push(`- ${match[3]!.trim()}`);
       markdownItems++;

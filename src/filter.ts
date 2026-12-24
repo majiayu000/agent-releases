@@ -55,10 +55,10 @@ export function pickBullets(notes: string, max = 3): string[] {
   // Mask fences so an underline after a fenced block cannot complete the
   // preceding paragraph as a Setext heading.
   for (const raw of proseLines(notes, true)) {
-    const atx = raw.match(/^ {0,3}(#{1,6})[\t ]+(.+)/);
+    const atx = raw.match(/^ {0,3}(#{1,6})(?:[\t ]+(.*)|\r?$)/);
     const underline = raw.match(/^ {0,3}(=+|-+)[ \t]*\r?$/);
     const heading: { level: number; title: string } | null = atx
-      ? { level: atx[1]!.length, title: atx[2]!.trim() }
+      ? { level: atx[1]!.length, title: (atx[2] ?? "").trim() }
       : underline && paragraph !== null
         ? { level: underline[1]!.startsWith("=") ? 1 : 2, title: paragraph }
         : null;
