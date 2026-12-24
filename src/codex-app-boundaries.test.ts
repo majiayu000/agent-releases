@@ -44,3 +44,29 @@ test("quoted greater-than in entry title and article tags stays invisible", () =
   const html = '<li id="codex-2026-09-12-app" data-codex-topics="codex-app"><h3 title="Build > 10">Codex App 26.912</h3><article title="Notes > 10">Visible notes.</article></li>';
   expect(parseCodexAppEntries(html).map(r => [r.title, r.displayVersion, r.notes])).toEqual([["Codex App", "26.912", "- Visible notes."]]);
 });
+
+test("list-shaped text inside quoted metadata does not close an App entry", () => {
+  const html = entry("12", `<p>First feature</p><p title='Example </li> and <li>'>Details</p><p>Last feature</p>`) +
+    entry("11", "<p>Earlier change</p>");
+  expect(parseCodexAppEntries(html).map(r => [r.version, r.notes])).toEqual([
+    ["codex-2026-09-12-app", "- First feature\n- Details\n- Last feature"],
+    ["codex-2026-09-11-app", "- Earlier change"],
+  ]);
+});
+
+test("a quoted opening list tag cannot increase depth", () => {
+  const html = entry("12", '<p title="Example <li>">Real feature</p>') + entry("11", "Earlier change");
+  expect(parseCodexAppEntries(html).map(r => r.notes)).toEqual(["- Real feature", "- Earlier change"]);
+});
+
+test("list-shaped metadata cannot masquerade as an App entry", () => {
+  const decorative = `<div title='<li id="codex-2026-09-13-app" data-codex-topics="codex-app">Fake release</li>'>Unrelated</div>`;
+  const html = decorative + entry("12", "<p>Real release</p>");
+  expect(parseCodexAppEntries(html).map(r => [r.version, r.notes])).toEqual([
+    ["codex-2026-09-12-app", "- Real release"],
+  ]);
+});
+
+test("a quote containing a closing list tag cannot rescue an actually unclosed entry", () => {
+  expect(() => parseCodexAppEntries(entry("12", '<p title="Example </li>">Real feature</p>').slice(0, -5))).toThrow("unclosed li");
+});
