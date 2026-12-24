@@ -98,8 +98,8 @@ export function parseCodexAppEntries(html: string): Release[] {
     // Resume at the real closing tag; the scanner skips non-opening tags.
     openRe.lastIndex = innerEnd;
 
-    const titleHtml = textBetween(inner, /<h3\b(?:"[^"]*"|'[^']*'|[^'">])*>/i, /<\/h3>/i) ?? "";
-    const articleHtml = textBetween(inner, /<article\b(?:"[^"]*"|'[^']*'|[^'">])*>/i, /<\/article>/i) ?? inner;
+    const titleHtml = textBetween(inner, "h3") ?? "";
+    const articleHtml = textBetween(inner, "article") ?? inner;
     const titleText = htmlToText(titleHtml).trim();
     const { title, version: titleVersion } = parseTitle(titleText);
     const notes = articleToNotes(articleHtml);
@@ -159,14 +159,20 @@ function attr(attrs: string, name: string): string | null {
   return null;
 }
 
-function textBetween(html: string, open: RegExp, close: RegExp): string | null {
-  const om = open.exec(html);
-  if (!om) return null;
-  const start = om.index + om[0].length;
-  close.lastIndex = start;
-  const cm = close.exec(html);
-  if (!cm) return null;
-  return html.slice(start, cm.index);
+function textBetween(html: string, name: string): string | null {
+  // Use the same complete-tag scanner as the surrounding list parser.
+  // A title or body boundary inside quoted metadata is not an HTML element.
+  let start: number | undefined;
+  let depth = 0;
+  for (const tag of html.matchAll(htmlTags())) {
+    const actual = tag[1]!.toLowerCase();
+    if (actual === name) {
+      if (depth++ === 0) start = tag.index + tag[0].length;
+    } else if (actual === "/" + name && depth > 0 && --depth === 0) {
+      return html.slice(start, tag.index);
+    }
+  }
+  return null;
 }
 
 /** Keep date-only headings parseable without shifting the source day across time zones. */
