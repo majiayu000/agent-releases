@@ -75,11 +75,13 @@ export function parseCodexAppEntries(html: string): Release[] {
     .replace(/<!--[\s\S]*?-->/g, "");
 
   const releases: Release[] = [];
-  // Consume quoted values before the tag boundary; `>` inside metadata is text.
-  const openRe = /<li(?=[\s>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+  // Consume every complete tag, not just <li>, so markup-like quoted
+  // metadata on other elements cannot be mistaken for a release entry.
+  const openRe = htmlTags();
   let om: RegExpExecArray | null;
   while ((om = openRe.exec(cleaned)) !== null) {
-    const attrs = om[1] ?? "";
+    if (om[1]?.toLowerCase() !== "li") continue;
+    const attrs = om[2] ?? "";
     const id = attr(attrs, "id");
     const topicsRaw = attr(attrs, "data-codex-topics");
     if (!id || !topicsRaw) continue;
@@ -93,7 +95,8 @@ export function parseCodexAppEntries(html: string): Release[] {
     const innerEnd = findMatchingLiEnd(cleaned, innerStart, windowEnd);
     if (innerEnd < 0) throw new Error(`[codex_app] unclosed li for ${id}`);
     const inner = cleaned.slice(innerStart, innerEnd);
-    openRe.lastIndex = innerEnd + 5;
+    // Resume at the real closing tag; the scanner skips non-opening tags.
+    openRe.lastIndex = innerEnd;
 
     const titleHtml = textBetween(inner, /<h3\b(?:"[^"]*"|'[^']*'|[^'">])*>/i, /<\/h3>/i) ?? "";
     const articleHtml = textBetween(inner, /<article\b(?:"[^"]*"|'[^']*'|[^'">])*>/i, /<\/article>/i) ?? inner;
@@ -124,14 +127,20 @@ export function parseCodexAppEntries(html: string): Release[] {
   return unique;
 }
 
+/** Scan complete tags, treating single- and double-quoted values as opaque. */
+function htmlTags(): RegExp {
+  return /<(\/?[a-z][a-z0-9:-]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+}
+
 /** Depth-aware </li> finder starting after an opening <li...>. */
 function findMatchingLiEnd(html: string, from: number, until = html.length): number {
   // Scan the original string: lowercasing can change offsets (e.g. İ).
-  // Require a tag boundary so a <link> element cannot increase list depth.
+  // Ignore list-shaped text in quoted attributes, as in the entry scanner.
   let depth = 1;
-  for (const tag of html.slice(from, until).matchAll(/<li(?=[\s>])|<\/li>/gi)) {
-    if (tag[0][1] !== "/") depth++;
-    else if (--depth === 0) return from + tag.index;
+  for (const tag of html.slice(from, until).matchAll(htmlTags())) {
+    const name = tag[1]!.toLowerCase();
+    if (name === "li") depth++;
+    else if (name === "/li" && --depth === 0) return from + tag.index;
   }
   return -1;
 }
