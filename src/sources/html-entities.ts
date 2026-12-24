@@ -1,3 +1,7 @@
+// HTML numeric-reference replacements for 0x80..0x9F. The five undefined
+// positions retain their original control scalar.
+const LEGACY_NUMERIC = "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ";
+
 export function decodeHtmlEntities(text: string): string {
   // Decode only the source reference, never the replacement text: HTML
   // examples may intentionally display entity spellings such as &lt;.
@@ -16,6 +20,7 @@ export function decodeHtmlEntities(text: string): string {
         // HTML replaces invalid Unicode scalar references instead of throwing.
         if (!Number.isInteger(point) || point <= 0 || point > 0x10FFFF ||
             (point >= 0xD800 && point <= 0xDFFF)) return "\uFFFD";
+        if (point >= 0x80 && point <= 0x9F) return LEGACY_NUMERIC[point - 0x80]!;
         return String.fromCodePoint(point);
       }
     }
