@@ -39,3 +39,8 @@ test("Grok notes preserve escaped numeric examples and replace invalid scalar re
   expect(notes("<ul><li>Literal &amp;#39; &amp;#x41;, valid &#x41;, invalid &#0; &#xD800; &#1114112;.</li></ul>"))
     .toBe("## Grok Build 1.2.3\n- Literal &#39; &#x41;, valid A, invalid � � �.");
 });
+
+test("Grok notes map legacy numeric HTML references to rendered punctuation", () => {
+  expect(notes("<ul><li>Price &#128;10; &#x93;review&#x94;&#151;ready. Literal &amp;#128;.</li></ul>"))
+    .toBe("## Grok Build 1.2.3\n- Price €10; “review”—ready. Literal &#128;.");
+});

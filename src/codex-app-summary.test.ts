@@ -56,3 +56,8 @@ test("quoted greater-than in section headings and fix list item attributes stays
   expect(articleToNotes('<h3 title="Search > 10">Search</h3><p>More results.</p><h3>Bug fixes</h3><ul><li title="Count > 20">Retain results.</li></ul>'))
     .toBe("- Search: More results.\n## Bug Fixes\n- Fixed Retain results.");
 });
+
+test("Codex App notes render legacy HTML numeric punctuation without losing words", () => {
+  expect(articleToNotes("<h3>Editor</h3><p>It&#146;s new&#133; or &#x99;.</p>"))
+    .toBe("- Editor: It’s new… or ™.");
+});
