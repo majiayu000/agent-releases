@@ -42,3 +42,17 @@ test("Codex App notes preserve valid supplementary characters and replace invali
   expect(articleToNotes("<h3>Editor</h3><p>Valid &#x1F680; &#128640;; invalid &#0; &#xD800; &#1114112; &#x110000;.</p>"))
     .toBe("- Editor: Valid 🚀 🚀; invalid � � � �.");
 });
+
+test("feature summary preserves visible prose when ordinary tooltip text contains greater-than", () => {
+  const article = '<h3>Search</h3><p title="Count > 10">Find <a title="Results > 10" href="/docs">more results</a>.</p>';
+  expect(articleToNotes(article)).toBe("- Search: Find more results.");
+});
+
+test("plain fallback preserves visible link text, whitespace, and decoded angles", () => {
+  expect(articleToNotes("<p>Use <a title='Score > 10'>search</a> &lt; 20.</p>")).toBe("- Use search < 20.");
+});
+
+test("quoted greater-than in section headings and fix list item attributes stays invisible", () => {
+  expect(articleToNotes('<h3 title="Search > 10">Search</h3><p>More results.</p><h3>Bug fixes</h3><ul><li title="Count > 20">Retain results.</li></ul>'))
+    .toBe("- Search: More results.\n## Bug Fixes\n- Fixed Retain results.");
+});
