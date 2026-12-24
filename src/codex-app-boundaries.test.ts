@@ -39,3 +39,8 @@ test("valid HTML quoting and greater-than in entry metadata do not hide release 
     "codex-2026-09-12-app", "codex-2026-09-11-app",
   ]);
 });
+
+test("quoted greater-than in entry title and article tags stays invisible", () => {
+  const html = '<li id="codex-2026-09-12-app" data-codex-topics="codex-app"><h3 title="Build > 10">Codex App 26.912</h3><article title="Notes > 10">Visible notes.</article></li>';
+  expect(parseCodexAppEntries(html).map(r => [r.title, r.displayVersion, r.notes])).toEqual([["Codex App", "26.912", "- Visible notes."]]);
+});

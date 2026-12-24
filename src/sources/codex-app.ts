@@ -95,8 +95,8 @@ export function parseCodexAppEntries(html: string): Release[] {
     const inner = cleaned.slice(innerStart, innerEnd);
     openRe.lastIndex = innerEnd + 5;
 
-    const titleHtml = textBetween(inner, /<h3\b[^>]*>/i, /<\/h3>/i) ?? "";
-    const articleHtml = textBetween(inner, /<article\b[^>]*>/i, /<\/article>/i) ?? inner;
+    const titleHtml = textBetween(inner, /<h3\b(?:"[^"]*"|'[^']*'|[^'">])*>/i, /<\/h3>/i) ?? "";
+    const articleHtml = textBetween(inner, /<article\b(?:"[^"]*"|'[^']*'|[^'">])*>/i, /<\/article>/i) ?? inner;
     const titleText = htmlToText(titleHtml).trim();
     const { title, version: titleVersion } = parseTitle(titleText);
     const notes = articleToNotes(articleHtml);
@@ -182,11 +182,15 @@ function parseTitle(text: string): { title: string; version: string | null } {
 
 
 function htmlToText(html: string): string {
-  const withBreaks = html
-    .replace(/<\/(p|h1|h2|h3|h4|h5|h6|div|section|article|ul|ol|li)>/gi, "\n")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<li\b[^>]*>/gi, "\n- ");
-  return decodeHtmlEntities(withBreaks.replace(/<[^>]+>/g, ""))
+  // Strip complete tags, including any greater-than characters in quoted
+  // tooltips or metadata, rather than leaking attributes into release prose.
+  const withBreaks = html.replace(/<(?:"[^"]*"|'[^']*'|[^'">])+>/g, (tag) => {
+    if (/^<\/(p|h1|h2|h3|h4|h5|h6|div|section|article|ul|ol|li)>$/i.test(tag) ||
+        /^<br\s*\/?>$/i.test(tag)) return "\n";
+    if (/^<li\b/i.test(tag)) return "\n- ";
+    return "";
+  });
+  return decodeHtmlEntities(withBreaks)
     .split("\n")
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter(Boolean)
@@ -200,7 +204,7 @@ function htmlToText(html: string): string {
  */
 export function articleToNotes(articleHtml: string): string {
   const parts: string[] = [];
-  const sectionRe = /<h3\b[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3\b|$)/gi;
+  const sectionRe = /<h3\b(?:"[^"]*"|'[^']*'|[^'">])*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3\b|$)/gi;
   let m: RegExpExecArray | null;
   let matched = false;
   let inFixSection = false;
@@ -211,14 +215,14 @@ export function articleToNotes(articleHtml: string): string {
     if (/bug\s*fix|other improvements/i.test(heading)) {
       inFixSection = true;
       parts.push("## Bug Fixes");
-      const items = [...body.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((x) =>
+      const items = [...body.matchAll(/<li\b(?:"[^"]*"|'[^']*'|[^'">])*>([\s\S]*?)<\/li>/gi)].map((x) =>
         htmlToText(x[1] ?? "").trim()
       ).filter(Boolean);
       for (const item of items) parts.push(`- Fixed ${item.replace(/^\s*Fixed\s+/i, "")}`);
       continue;
     }
     let summary = "";
-    for (const [, paragraph] of body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
+    for (const [, paragraph] of body.matchAll(/<p\b(?:"[^"]*"|'[^']*'|[^'">])*>([\s\S]*?)<\/p>/gi)) {
       summary = htmlToText(paragraph ?? "").trim();
       if (summary) break;
     }
