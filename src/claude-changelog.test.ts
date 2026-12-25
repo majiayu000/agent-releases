@@ -76,3 +76,16 @@ test("nested headings and hash-like nonheadings remain in notes", async () => {
   expect(await readNotes("## 2.0.1 ##\n" + section + "\n## 2.0.0\n- Older")).toBe(section);
   expect(await readNotes("## 2.0.1##\n- Not the version header")).toBe("See changelog");
 });
+
+test("HTML comment blocks cannot supply or truncate a Claude version section", async () => {
+  const md = ["## 2.0.2", "<!-- Draft note", "## 2.0.1", "Not published", "-->", "## 2.0.1", "- Added actual picker", "  <!-- internal comment", "## 2.0.0", "text -->", "- Added actual shortcut", "## 2.0.0", "Older notes"].join("\n");
+  expect(await readNotes(md)).toBe(["- Added actual picker", "  <!-- internal comment", "## 2.0.0", "text -->", "- Added actual shortcut"].join("\n"));
+  expect(await readNotes("<!--\n## 2.0.1\nExample\n-->")).toBe("See changelog");
+});
+
+test("comment and fence boundaries remain independent", async () => {
+  for (const nl of ["\n", "\r\n"]) {
+    const section = ["- Added feature", "```md", "<!--", "## Example", "```", "<!-- one line -->", "- Added second feature"].join(nl);
+    expect(await readNotes(["<!-- Draft", "```", "-->", "## 2.0.1", section, "## 2.0.0", "Old"].join(nl))).toBe(section);
+  }
+});

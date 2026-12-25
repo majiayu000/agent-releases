@@ -138,12 +138,21 @@ function extractChangelogSection(md: string, version: string): string | null {
   // Code examples can contain headings, including examples of version headers.
   // Track the opener so a shorter run or a different marker cannot close it.
   let fence: string | undefined;
+  let comment = false;
   let start: number | undefined;
-  for (const match of md.matchAll(/^ {0,3}(`{3,}|~{3,}|##(?=[ \t]|$))(.*)$/gm)) {
-    const marker = match[1]!;
-    const tail = match[2]!;
-    if (fence) {
-      if (marker.startsWith(fence) && !tail.trim()) fence = undefined;
+  for (const match of md.matchAll(/^ {0,3}(`{3,}|~{3,}|##(?=[ \t]|$)|<!--)(.*)$|^.*-->.*$/gm)) {
+    const marker = match[1];
+    const tail = match[2] ?? "";
+    // A Markdown HTML comment block can contain complete example headings
+    // and fence markers. Only its closing delimiter ends that block.
+    if (comment) {
+      if (match[0].includes("-->")) comment = false;
+    } else if (fence) {
+      if (marker?.startsWith(fence) && !tail.trim()) fence = undefined;
+    } else if (marker === "<!--") {
+      comment = !tail.includes("-->");
+    } else if (!marker) {
+      continue;
     } else if (marker !== "##") {
       if (!marker.startsWith("`") || !tail.includes("`")) fence = marker;
     } else if (start !== undefined) {
