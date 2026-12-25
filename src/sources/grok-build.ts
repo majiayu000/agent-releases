@@ -76,6 +76,12 @@ export function parseVersionBlocks(html: string): Release[] {
   // Mask rather than collapse lines so document order and boundaries survive.
   const cleaned = [...proseLines(stripped, true)].join("\n");
 
+  // Version detection must see real heading tags, not markup or labels
+  // embedded in attribute values. Mask complete tag attributes without
+  // changing offsets; note extraction still uses the original cleaned text.
+  const markers = cleaned.replace(/<(\/?[a-z][a-z0-9:-]*)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'">])*>/gi,
+    (tag, name: string) => `<${name}${" ".repeat(tag.length - name.length - 2)}>`);
+
   type Hit = { version: string; index: number };
   const hits: Hit[] = [];
   const seen = new Set<string>();
@@ -91,7 +97,7 @@ export function parseVersionBlocks(html: string): Release[] {
   for (const re of patterns) {
     re.lastIndex = 0;
     let m: RegExpExecArray | null;
-    while ((m = re.exec(cleaned)) !== null) {
+    while ((m = re.exec(markers)) !== null) {
       const version = m[1]!;
       if (seen.has(version)) continue;
       // Prefer heading-style hits; skip ultra-late generic matches if we already have many
