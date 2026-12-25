@@ -70,8 +70,7 @@ export function* sectionLines(notes: string) {
   }
 }
 
-export function pickBullets(notes: string, max = 3): string[] {
-  const features: string[] = [];
+function* eligibleBullets(notes: string): Generator<string> {
   let excludedDepth: number | null = null;
   for (const { raw, heading } of sectionLines(notes)) {
     if (heading) {
@@ -83,6 +82,13 @@ export function pickBullets(notes: string, max = 3): string[] {
     if (excludedDepth !== null || !LIST_ITEM.test(raw)) continue;
     const bullet = raw.replace(LIST_ITEM, "").trim();
     if (!bullet || isFixBullet(bullet) || META_BULLET.test(featureProse(bullet))) continue;
+    yield bullet;
+  }
+}
+
+export function pickBullets(notes: string, max = 3): string[] {
+  const features: string[] = [];
+  for (const bullet of eligibleBullets(notes)) {
     features.push(bullet);
     // Negative and noninteger limits retain the original Array.slice semantics.
     if (features.length === max) break;
@@ -102,15 +108,11 @@ export function isNotable(notes: string): boolean {
 
 /** True when every picked feature bullet is chore/fluff (or none remain). */
 export function isEmptyChore(notes: string): boolean {
-  // Classification must consider every change, independent of display limits.
-  const bullets = pickBullets(notes, Number.POSITIVE_INFINITY);
-  if (!bullets.length) return true;
-  return bullets.every((bullet) => {
-    const labeled = bullet.replace(/^(?:\[[^\]]+\]\s*)+/, "");
-    const prose = featureProse(bullet);
-    return CHORE_BULLET.test(labeled) || FLUFF_BULLET.test(labeled) ||
-      CHORE_BULLET.test(prose) || FLUFF_BULLET.test(prose);
-  });
+  // A single non-chore feature makes the release nonempty.
+  for (const bullet of eligibleBullets(notes)) {
+    if (!isChoreBullet(bullet)) return false;
+  }
+  return true;
 }
 
 /**
@@ -161,17 +163,25 @@ export function isUserFacingBullet(bullet: string): boolean {
   return ADDITION.test(prose) && USER_SURFACE.test(prose) && isReaderFacing(prose);
 }
 
-function featureBullets(notes: string): string[] {
-  return pickBullets(notes, Number.POSITIVE_INFINITY).filter((bullet) => {
-    const labeled = bullet.replace(/^(?:\[[^\]]+\]\s*)+/, "");
-    const prose = featureProse(bullet);
-    return !(CHORE_BULLET.test(labeled) || FLUFF_BULLET.test(labeled) || CHORE_BULLET.test(prose) || FLUFF_BULLET.test(prose));
-  });
+function isChoreBullet(bullet: string): boolean {
+  const labeled = bullet.replace(/^(?:\[[^\]]+\]\s*)+/, "");
+  const prose = featureProse(bullet);
+  return CHORE_BULLET.test(labeled) || FLUFF_BULLET.test(labeled) ||
+    CHORE_BULLET.test(prose) || FLUFF_BULLET.test(prose);
+}
+
+function* featureBullets(notes: string): Generator<string> {
+  for (const bullet of eligibleBullets(notes)) {
+    if (!isChoreBullet(bullet)) yield bullet;
+  }
 }
 
 /** True when the notes contain at least one change a reader can see or use. */
 export function hasUserFacingChange(notes: string): boolean {
-  return featureBullets(notes).some(isUserFacingBullet);
+  for (const bullet of featureBullets(notes)) {
+    if (isUserFacingBullet(bullet)) return true;
+  }
+  return false;
 }
 
 function isHeadlineBullet(bullet: string): boolean {
@@ -186,7 +196,10 @@ function isHeadlineBullet(bullet: string): boolean {
 
 /** True when the notes carry headline-grade news (new model, GA, beta, marketplace). */
 export function hasHeadlineChange(notes: string): boolean {
-  return featureBullets(notes).some(isHeadlineBullet);
+  for (const bullet of featureBullets(notes)) {
+    if (isHeadlineBullet(bullet)) return true;
+  }
+  return false;
 }
 
 /** Use the changes that make a patch eligible before applying the draft length limit. */
