@@ -48,9 +48,8 @@ export function* proseLines(notes: string, maskFences = false): Generator<string
 // Common Markdown unordered and ordered markers; classification and extraction agree.
 const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+(?:-\s+)?/;
 
-export function pickBullets(notes: string, max = 3): string[] {
-  const features: string[] = [];
-  let excludedDepth: number | null = null;
+/** Interpret Markdown section boundaries consistently in extraction and filtering. */
+export function* sectionLines(notes: string) {
   let paragraph: string | null = null;
   // Mask fences so an underline after a fenced block cannot complete the
   // preceding paragraph as a Setext heading.
@@ -67,6 +66,14 @@ export function pickBullets(notes: string, max = 3): string[] {
     paragraph = !heading && /^ {0,3}[^ 	#<>]/.test(raw) && text &&
       !LIST_ITEM.test(raw) && !/^(?:={1,}|-{1,}|[*_]{3,})$/.test(text)
       ? (paragraph === null ? text : paragraph + " " + text) : null;
+    yield { raw, heading, setext: !atx && heading !== null };
+  }
+}
+
+export function pickBullets(notes: string, max = 3): string[] {
+  const features: string[] = [];
+  let excludedDepth: number | null = null;
+  for (const { raw, heading } of sectionLines(notes)) {
     if (heading) {
       const { level, title } = heading;
       if (excludedDepth !== null && level > excludedDepth) continue;

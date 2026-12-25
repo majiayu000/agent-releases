@@ -1,7 +1,7 @@
 import { decodeHtmlEntities } from "./html-entities.ts";
 import type { Release } from "./types.ts";
 import { compareVersionIds } from "../versions.ts";
-import { proseLines } from "../filter.ts";
+import { proseLines, sectionLines } from "../filter.ts";
 
 /** Tip-only (newest). Used for seed. */
 export async function fetchLatestGrokBuild(): Promise<Release | null> {
@@ -154,7 +154,12 @@ function extractNotes(chunk: string): string {
   // The outer release heading is metadata, not a note section.
   const md: string[] = [];
   let markdownItems = 0;
-  for (const raw of proseLines(chunk)) {
+  for (const { raw, heading, setext } of sectionLines(chunk)) {
+    if (setext && heading) {
+      if (md.length === 0 && /^Grok Build\s+v?\d+\.\d+\.\d+/i.test(heading.title)) continue;
+      md.push(`${"#".repeat(heading.level)} ${heading.title}`);
+      continue;
+    }
     const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
     const match = /^ {0,3}(#{1,6})(?:[ \t]+(.*))?$|^(?:[-*]\s+| {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]+)(.+)$/.exec(line);
     if (!match) continue;
