@@ -178,14 +178,24 @@ function textBetween(html: string, name: string): string | null {
 /** Keep date-only headings parseable without shifting the source day across time zones. */
 function announcementDay(inner: string, id: string): string {
   // The article can mention a future launch date unrelated to this entry.
-  const header = inner.split(/<article(?=[\s>])/i, 1)[0]!;
-  const time = header.match(/<time(?=[\s>])((?:"[^"]*"|'[^']*'|[^'">])*)>([\s\S]*?)<\/time>/i);
-  // Consume complete quoted values before looking for a real datetime attribute.
-  const attrs = time?.[1] ?? "";
-  for (const [, day] of attrs.matchAll(/"[^"]*"|'[^']*'|\sdatetime\s*=\s*["']?(\d{4}-\d{2}-\d{2})(?=[T\s"']|$)/gi)) {
-    if (day) return day;
+  let start: number | undefined;
+  let attrs = "";
+  let content = "";
+  for (const tag of inner.matchAll(htmlTags())) {
+    const name = tag[1]!.toLowerCase();
+    if (name === "article") break;
+    if (name === "time" && start === undefined) {
+      start = tag.index + tag[0].length;
+      attrs = tag[2] ?? "";
+    } else if (name === "/time" && start !== undefined) {
+      content = inner.slice(start, tag.index);
+      const datetime = attr(attrs, "datetime");
+      const day = datetime?.match(/^(\d{4}-\d{2}-\d{2})(?=[T\s]|$)/i)?.[1];
+      if (day) return day;
+      break;
+    }
   }
-  const visible = htmlToText(time?.[2] ?? "");
+  const visible = htmlToText(content);
   return /^\d{4}-\d{2}-\d{2}$/.test(visible) ? visible : id.slice(6, 16);
 }
 
