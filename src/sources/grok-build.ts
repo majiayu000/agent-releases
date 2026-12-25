@@ -127,21 +127,45 @@ export function parseVersionBlocks(html: string): Release[] {
   return releases;
 }
 
+/** Match note boundaries using complete tags so quoted markup is opaque. */
+function* noteElements(chunk: string): Generator<{ name: string; content: string }> {
+  const tags = [...chunk.matchAll(/<(\/?[a-z][a-z0-9:-]*)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'">])*>/gi)];
+  const nextClose = new Map<string, number>();
+  const ends = new Map<number, number>();
+  // Keep first-closing-tag semantics even for nested or malformed notes.
+  // A missing close must not hide a later well-formed heading or item.
+  for (let i = tags.length - 1; i >= 0; i--) {
+    const name = tags[i]![1]!.toLowerCase();
+    if (name.startsWith("/")) nextClose.set(name.slice(1), i);
+    else if (/^(h[1-6]|li)$/.test(name)) {
+      const end = nextClose.get(name);
+      if (end !== undefined) ends.set(i, end);
+    }
+  }
+  for (let i = 0; i < tags.length; i++) {
+    const end = ends.get(i);
+    if (end === undefined) continue;
+    const start = tags[i]!;
+    yield { name: start[1]!.toLowerCase(), content: chunk.slice(start.index + start[0].length, tags[end]!.index) };
+    i = end;
+  }
+}
+
 function extractNotes(chunk: string): string {
   // Keep section headings in document order so Bug Fixes remains excluded.
   // Never stop at an item cap: later Features after a long Bug Fixes list must stay.
   const lines: string[] = [];
   let items = 0;
-  for (const match of chunk.matchAll(/<(h[1-6]|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+  for (const { name, content } of noteElements(chunk)) {
     // Formatting is not whitespace: /<code>review</code> must stay /review.
     // Keep the existing separators for blocks, line breaks and unknown elements.
-    const text = decodeHtmlEntities(match[2]!
+    const text = decodeHtmlEntities(content
       .replace(/<\/?(?:a|b|code|del|em|i|kbd|mark|s|samp|small|span|strong|sub|sup|u|var|wbr)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'">])*>/gi, "")
-      .replace(/<[^>]+>/g, " "))
+      .replace(/<(?:"[^"]*"|'[^']*'|[^'">])+>/g, " "))
       .replace(/\s+/g, " ")
       .trim();
-    if (match[1]!.toLowerCase() !== "li") {
-      const hashes = "#".repeat(Number(match[1]!.slice(1)) || 2);
+    if (name !== "li") {
+      const hashes = "#".repeat(Number(name.slice(1)) || 2);
       lines.push(`${hashes} ${text}`);
     } else if (text) {
       lines.push(`- ${text}`);
