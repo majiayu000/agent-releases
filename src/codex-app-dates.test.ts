@@ -37,3 +37,23 @@ test("only the real time element and datetime attribute supply the day", () => {
   expect(app(time).displayVersion).toBe("2026-09-18");
   expect(app("<time> 2026-09-19 </time>").displayVersion).toBe("2026-09-19");
 });
+
+test("quoted article marker cannot cut the announcement header short", () => {
+  expect(app('<div title="<article>">Decor</div><time datetime="2026-09-18">Today</time>').displayVersion)
+    .toBe("2026-09-18");
+});
+
+test("quoted time element cannot replace the actual announcement time", () => {
+  expect(app('<div title="<time datetime=\'2026-08-02\'>Fake</time>">Decor</div>' +
+    '<time datetime="2026-09-18">Today</time>').displayVersion).toBe("2026-09-18");
+});
+
+test("quoted time close cannot truncate a visible ISO day", () => {
+  expect(app('<time><span title="example </time>">2026-09-18</span></time>').displayVersion)
+    .toBe("2026-09-18");
+});
+
+test("only quoted time elements fall back to the slug day", () => {
+  expect(app('<div title="<time>2026-08-02</time>">Decor</div>').displayVersion)
+    .toBe("2026-09-15");
+});
