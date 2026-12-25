@@ -222,6 +222,32 @@ function htmlToText(html: string): string {
     .join("\n");
 }
 
+/** Find real section headings, ignoring markup-shaped attribute values. */
+function* articleSections(html: string): Generator<[string, string]> {
+  let start: number | undefined;
+  let end: number | undefined;
+  let bodyStart = 0;
+  for (const tag of html.matchAll(htmlTags())) {
+    const name = tag[1]!.toLowerCase();
+    if (name === "h3") {
+      // Preserve best-effort handling of malformed nested headings: the
+      // first real closing heading ends the currently open title.
+      if (start !== undefined && end === undefined) continue;
+      if (start !== undefined && end !== undefined) {
+        yield [html.slice(start, end), html.slice(bodyStart, tag.index)];
+      }
+      start = tag.index + tag[0].length;
+      end = undefined;
+    } else if (name === "/h3" && start !== undefined && end === undefined) {
+      end = tag.index;
+      bodyStart = tag.index + tag[0].length;
+    }
+  }
+  if (start !== undefined && end !== undefined) {
+    yield [html.slice(start, end), html.slice(bodyStart)];
+  }
+}
+
 /**
  * Turn article prose into filter-friendly markdown:
  * feature h3 → `- Title: first paragraph`
@@ -229,14 +255,11 @@ function htmlToText(html: string): string {
  */
 export function articleToNotes(articleHtml: string): string {
   const parts: string[] = [];
-  const sectionRe = /<h3\b(?:"[^"]*"|'[^']*'|[^'">])*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3\b|$)/gi;
-  let m: RegExpExecArray | null;
   let matched = false;
   let inFixSection = false;
-  while ((m = sectionRe.exec(articleHtml)) !== null) {
+  for (const [headingHtml, body] of articleSections(articleHtml)) {
     matched = true;
-    const heading = htmlToText(m[1] ?? "").trim();
-    const body = m[2] ?? "";
+    const heading = htmlToText(headingHtml).trim();
     if (/bug\s*fix|other improvements/i.test(heading)) {
       inFixSection = true;
       parts.push("## Bug Fixes");
