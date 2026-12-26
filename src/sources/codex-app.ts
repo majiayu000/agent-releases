@@ -248,6 +248,20 @@ function* articleSections(html: string): Generator<[string, string]> {
   }
 }
 
+/** Find actual element boundaries, not tag-shaped text in quoted metadata. */
+function* flatElementContents(html: string, name: string): Generator<string> {
+  let start: number | undefined;
+  for (const tag of html.matchAll(htmlTags())) {
+    const actual = tag[1]!.toLowerCase();
+    if (actual === name && start === undefined) {
+      start = tag.index + tag[0].length;
+    } else if (actual === "/" + name && start !== undefined) {
+      yield html.slice(start, tag.index);
+      start = undefined;
+    }
+  }
+}
+
 /**
  * Turn article prose into filter-friendly markdown:
  * feature h3 → `- Title: first paragraph`
@@ -263,15 +277,15 @@ export function articleToNotes(articleHtml: string): string {
     if (/bug\s*fix|other improvements/i.test(heading)) {
       inFixSection = true;
       parts.push("## Bug Fixes");
-      const items = [...body.matchAll(/<li\b(?:"[^"]*"|'[^']*'|[^'">])*>([\s\S]*?)<\/li>/gi)].map((x) =>
-        htmlToText(x[1] ?? "").trim()
-      ).filter(Boolean);
-      for (const item of items) parts.push(`- Fixed ${item.replace(/^\s*Fixed\s+/i, "")}`);
+      for (const content of flatElementContents(body, "li")) {
+        const item = htmlToText(content).trim();
+        if (item) parts.push(`- Fixed ${item.replace(/^\s*Fixed\s+/i, "")}`);
+      }
       continue;
     }
     let summary = "";
-    for (const [, paragraph] of body.matchAll(/<p\b(?:"[^"]*"|'[^']*'|[^'">])*>([\s\S]*?)<\/p>/gi)) {
-      summary = htmlToText(paragraph ?? "").trim();
+    for (const paragraph of flatElementContents(body, "p")) {
+      summary = htmlToText(paragraph).trim();
       if (summary) break;
     }
     summary ||= htmlToText(body).split("\n").find(Boolean) ?? "";

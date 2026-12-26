@@ -8,11 +8,11 @@ test("feature summary finds the first nonempty paragraph without visiting the re
   let paragraphMatches = 0;
   String.prototype.matchAll = function (pattern: RegExp) {
     const matches = saved.call(this, pattern);
-    if (!pattern.source.startsWith("<p\\b") || !String(this).includes("Detail 127.")) return matches;
+    if (!String(this).startsWith("<p> &nbsp;") || !String(this).includes("Detail 127.")) return matches;
     const next = matches.next.bind(matches);
     matches.next = () => {
       const match = next();
-      if (!match.done) paragraphMatches++;
+      if (!match.done && match.value[1]?.toLowerCase() === "p") paragraphMatches++;
       return match;
     };
     return matches;
