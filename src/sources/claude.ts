@@ -24,11 +24,11 @@ function ghHeaders(): Record<string, string> {
   return headers;
 }
 
-function toRelease(rel: GhRelease, changelogMd: string | null): Release {
+function toRelease(rel: GhRelease, sections: ReadonlyMap<string, string>): Release {
   const tag = rel.tag_name.replace(/^v/, "");
   let notes = rel.body?.trim() || "";
-  if (notes.length < 40 && changelogMd) {
-    const section = extractChangelogSection(changelogMd, tag);
+  if (notes.length < 40) {
+    const section = sections.get(tag);
     if (section) notes = section;
   }
   if (!notes) throw new Error(`Missing Claude release notes: ${tag}`);
@@ -102,25 +102,27 @@ export async function fetchClaudeSince(afterVersion: string | null): Promise<Rel
 
   if (afterVersion === null) {
     const md = (tip.body?.trim().length ?? 0) < 40 ? await fetchChangelogMd() : null;
-    return [toRelease(tip, md)];
+    const sections = md ? extractChangelogSections(md, [tip.tag_name.replace(/^v/, "")]) : new Map<string, string>();
+    return [toRelease(tip, sections)];
   }
 
-  let needChangelog = false;
+  const neededTags: string[] = [];
   const mapped: { rel: GhRelease; tag: string }[] = [];
   for (const rel of stables) {
     const tag = rel.tag_name.replace(/^v/, "");
     if (compareVersionIds(tag, afterVersion) <= 0) continue;
     mapped.push({ rel, tag });
-    if ((rel.body?.trim().length ?? 0) < 40) needChangelog = true;
+    if ((rel.body?.trim().length ?? 0) < 40) neededTags.push(tag);
   }
 
   // API is newest-first; we want oldest-first
   mapped.sort((a, b) => compareVersionIds(a.tag, b.tag));
 
-  const md = needChangelog ? await fetchChangelogMd() : null;
+  const md = neededTags.length ? await fetchChangelogMd() : null;
+  const sections = md ? extractChangelogSections(md, neededTags) : new Map<string, string>();
   const out: Release[] = [];
   for (const { rel } of mapped) {
-    out.push(toRelease(rel, md));
+    out.push(toRelease(rel, sections));
   }
   return out;
 }
@@ -134,12 +136,22 @@ async function fetchChangelogMd(): Promise<string | null> {
   return mdRes.text();
 }
 
-function extractChangelogSection(md: string, version: string): string | null {
+function extractChangelogSections(md: string, versions: string[]): Map<string, string> {
+  const needed = new Set(versions);
+  const sections = new Map<string, string>();
   // Code examples can contain headings, including examples of version headers.
   // Track the opener so a shorter run or a different marker cannot close it.
   let fence: string | undefined;
   let comment = false;
-  let start: number | undefined;
+  let selected: { version: string; start: number } | undefined;
+  // Finalize only requested sections. Cache even an empty first occurrence so
+  // duplicate headers cannot change the original first-match fallback.
+  const finish = (end: number) => {
+    if (!selected) return;
+    sections.set(selected.version, md.slice(selected.start, end).trim());
+    needed.delete(selected.version);
+    selected = undefined;
+  };
   for (const match of md.matchAll(/^ {0,3}(`{3,}|~{3,}|##(?=[ \t]|$)|<!--)(.*)$|^.*-->.*$/gm)) {
     const marker = match[1];
     const tail = match[2] ?? "";
@@ -155,11 +167,13 @@ function extractChangelogSection(md: string, version: string): string | null {
       continue;
     } else if (marker !== "##") {
       if (!marker.startsWith("`") || !tail.includes("`")) fence = marker;
-    } else if (start !== undefined) {
-      return md.slice(start, match.index).trim();
-    } else if (tail.trim().replace(/[ \t]+#+$/, "") === version) {
-      start = match.index + match[0].length;
+    } else {
+      finish(match.index);
+      if (needed.size === 0) break;
+      const version = tail.trim().replace(/[ \t]+#+$/, "");
+      if (needed.has(version)) selected = { version, start: match.index + match[0].length };
     }
   }
-  return start === undefined ? null : md.slice(start).trim();
+  finish(md.length);
+  return sections;
 }
