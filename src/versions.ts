@@ -34,10 +34,7 @@ export function versionBumpKind(current: string, previous: string | null | undef
 }
 
 function versionParts(v: string): number[] {
-  return v
-    .replace(/^rust-v/i, "")
-    .replace(/^v/i, "")
-    .split(/[^0-9]+/)
-    .filter((p) => p.length > 0)
-    .map((p) => Number.parseInt(p, 10));
+  // Only ASCII decimal runs contribute; nonnumeric prefixes and
+  // separators can be ignored directly without allocating split fragments.
+  return (v.match(/[0-9]+/g) ?? []).map((p) => Number.parseInt(p, 10));
 }
