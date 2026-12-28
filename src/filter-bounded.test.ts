@@ -3,11 +3,17 @@ import { pickBullets, isNotable } from "./filter.ts";
 
 test("bounded feature picking stops reading lines once its output is full", () => {
   const source = ["## Fixes", "- Fixed timeout", "## Features", "- Add export mode", "- Add history pane", ...Array.from({ length: 64 }, (_, i) => `- Add feature ${i}`)];
+  const notes = source.join("\n");
   let visits = 0;
-  const notes = { split: () => ({
-    *[Symbol.iterator]() { for (const line of source) { visits++; yield line; } },
-  }) } as unknown as string;
-  expect(pickBullets(notes, 2)).toEqual(["Add export mode", "Add history pane"]);
+  const indexOf = String.prototype.indexOf;
+  String.prototype.indexOf = function (needle, position) {
+    if (String(this) === notes && needle === "\n") visits++;
+    return indexOf.call(this, needle, position);
+  };
+  let result: string[];
+  try { result = pickBullets(notes, 2); }
+  finally { String.prototype.indexOf = indexOf; }
+  expect(result).toEqual(["Add export mode", "Add history pane"]);
   expect(visits).toBe(5);
 });
 

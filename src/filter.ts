@@ -24,10 +24,22 @@ function isFixBullet(bullet: string): boolean {
   return FIX_PREFIX.test(prose) || /^修复/.test(prose) || REGRESSION.test(prose);
 }
 
+// Yield LF-delimited lines on demand, including the empty final line, exactly
+// as split("\n") would. Bounded feature picking need not split a long tail.
+function* rawLines(notes: string): Generator<string> {
+  let start = 0;
+  while (true) {
+    const end = notes.indexOf("\n", start);
+    if (end === -1) { yield notes.slice(start); return; }
+    yield notes.slice(start, end);
+    start = end + 1;
+  }
+}
+
 /** Fenced examples are not release changes or section headings. */
 export function* proseLines(notes: string, maskFences = false): Generator<string> {
   let fence: string | undefined;
-  for (const raw of notes.split("\n")) {
+  for (const raw of rawLines(notes)) {
     // split("\n") leaves the CR of a CRLF line ending; it is not fence info.
     const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
     const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
