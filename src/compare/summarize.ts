@@ -54,9 +54,20 @@ const lines = (path: string): Json[] =>
   existsSync(path) ? readFileSync(path, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)) : [];
 
 export function summarizeRequests(requests: Json[]): Omit<RunSummary, "exitCode" | "hooks" | "logFields"> {
-  const main = requests.filter((r) => r.isMain);
-  const first = main[0]?.body;
-  const last = main.at(-1)?.body;
+  let firstMain: Json | undefined;
+  let lastMain: Json | undefined;
+  const tokenChecks: number[] = [];
+  // Only the first and last main requests contribute to the report. Keep
+  // those references and collect actual token checks in one pass.
+  requests.forEach((r) => {
+    if (r.isMain) {
+      firstMain ??= r;
+      lastMain = r;
+    }
+    if (typeof r.countTokens === "number") tokenChecks.push(r.countTokens);
+  });
+  const first = firstMain?.body;
+  const last = lastMain?.body;
   if (!first || !last) throw new Error("the client sent no main request");
   const results: RunSummary["results"] = {};
   const notices: RunSummary["notices"] = [];
@@ -77,10 +88,10 @@ export function summarizeRequests(requests: Json[]): Omit<RunSummary, "exitCode"
     systemChars: normalize(plain(system)).length,
     firstMessagesChars: messages.reduce((n: number, m: Json) => n + normalize(plain(m.content)).length, 0),
     toolChars: Object.fromEntries(tools.map((t: Json) => [t.name, JSON.stringify(t).length])),
-    settings: hash(JSON.stringify({ settings, beta: main[0]!.beta })),
+    settings: hash(JSON.stringify({ settings, beta: firstMain!.beta })),
     results,
     notices,
-    tokenChecks: requests.flatMap((r) => (typeof r.countTokens === "number" ? [r.countTokens] : [])),
+    tokenChecks,
   };
 }
 
