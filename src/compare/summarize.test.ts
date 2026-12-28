@@ -18,6 +18,36 @@ describe("summarizeRequests", () => {
     expect(JSON.stringify(summary)).not.toContain("hello");
   });
 
+  test("summarizes long request lists without intermediate main or token arrays", () => {
+    const requests = Array.from({ length: 10000 }, (_, i) =>
+      i % 4 === 0 ? { countTokens: i } : request(start));
+    const first = request(start);
+    const last = request([...start, result("last result")]);
+    requests.unshift(first);
+    requests.push(last);
+    let filters = 0, flatMaps = 0;
+    const oldFilter = Array.prototype.filter;
+    const oldFlatMap = Array.prototype.flatMap;
+    Array.prototype.filter = function (...args: unknown[]) {
+      if (this === requests) filters++;
+      return Reflect.apply(oldFilter, this, args);
+    };
+    Array.prototype.flatMap = function (...args: unknown[]) {
+      if (this === requests) flatMaps++;
+      return Reflect.apply(oldFlatMap, this, args);
+    };
+    let summary;
+    try { summary = summarizeRequests(requests); }
+    finally {
+      Array.prototype.filter = oldFilter;
+      Array.prototype.flatMap = oldFlatMap;
+    }
+    expect(summary.results["toolu_a"]!.chars).toBe(11);
+    expect(summary.firstMessagesChars).toBe(5);
+    expect(summary.tokenChecks).toEqual(Array.from({ length: 2500 }, (_, i) => 4 * i));
+    expect([filters, flatMaps]).toEqual([0, 0]);
+  });
+
   test("a different result gives a different hash", () => {
     const hashOf = (text: string) => summarizeRequests([request([...start, result(text)])]).results["toolu_a"]!.hash;
     expect(hashOf("abc")).toBe(hashOf("abc"));
