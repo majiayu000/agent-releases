@@ -215,11 +215,16 @@ function htmlToText(html: string): string {
     if (/^<li\b/i.test(tag)) return "\n- ";
     return "";
   });
-  return decodeHtmlEntities(withBreaks)
-    .split("\n")
-    .map((line) => line.replace(/\s+/g, " ").trim())
-    .filter(Boolean)
-    .join("\n");
+  // Compact normalized lines into the split array itself, retaining the
+  // same whitespace and empty-line policy without two intermediate arrays.
+  const lines = decodeHtmlEntities(withBreaks).split("\n");
+  let write = 0;
+  for (let read = 0; read < lines.length; read++) {
+    const line = lines[read]!.replace(/\s+/g, " ").trim();
+    if (line) lines[write++] = line;
+  }
+  lines.length = write;
+  return lines.join("\n");
 }
 
 /** Find real section headings, ignoring markup-shaped attribute values. */
