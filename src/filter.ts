@@ -45,12 +45,12 @@ export function* proseLines(notes: string, maskFences = false): Generator<string
     const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
     if (fence) {
       if (match?.[1]?.startsWith(fence) && !match[2]!.trim()) fence = undefined;
-      if (maskFences) yield raw.replace(/[^\r]/g, " ");
+      if (maskFences) yield raw.replace(/[^\r]+/g, (part) => " ".repeat(part.length));
       continue;
     }
     if (match && (!match[1]!.startsWith("`") || !match[2]!.includes("`"))) {
       fence = match[1]!;
-      if (maskFences) yield raw.replace(/[^\r]/g, " ");
+      if (maskFences) yield raw.replace(/[^\r]+/g, (part) => " ".repeat(part.length));
       continue;
     }
     yield raw;
