@@ -210,7 +210,7 @@ function htmlToText(html: string): string {
   // Strip complete tags, including any greater-than characters in quoted
   // tooltips or metadata, rather than leaking attributes into release prose.
   const withBreaks = html.replace(/<(?:"[^"]*"|'[^']*'|[^'">])+>/g, (tag) => {
-    if (/^<\/(p|h1|h2|h3|h4|h5|h6|div|section|article|ul|ol|li)>$/i.test(tag) ||
+    if (/^<\/(p|h1|h2|h3|h4|h5|h6|div|section|article|ul|ol|li)[ \t\r\n\f]*>$/i.test(tag) ||
         /^<br(?=[\s/>])/i.test(tag)) return "\n";
     if (/^<li\b/i.test(tag)) return "\n- ";
     return "";
