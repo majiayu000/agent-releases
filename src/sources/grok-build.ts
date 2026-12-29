@@ -135,15 +135,24 @@ export function parseVersionBlocks(html: string): Release[] {
 
 /** Match note boundaries using complete tags so quoted markup is opaque. */
 function* noteElements(chunk: string): Generator<{ name: string; content: string }> {
-  const tags = [...chunk.matchAll(/<(\/?[a-z][a-z0-9:-]*)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'">])*>/gi)];
+  // Consume complete tags to preserve quoted-value boundaries, but keep only
+  // note headings and list items in the pairing index. Inline formatting tags
+  // can vastly outnumber those boundaries and need not retain match records.
+  const tags: { name: string; start: number; end: number }[] = [];
+  for (const tag of chunk.matchAll(/<(\/?[a-z][a-z0-9:-]*)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'">])*>/gi)) {
+    const name = tag[1]!.toLowerCase();
+    if (/^\/?(?:h[1-6]|li)$/.test(name)) {
+      tags.push({ name, start: tag.index, end: tag.index + tag[0].length });
+    }
+  }
   const nextClose = new Map<string, number>();
   const ends = new Map<number, number>();
   // Keep first-closing-tag semantics even for nested or malformed notes.
   // A missing close must not hide a later well-formed heading or item.
   for (let i = tags.length - 1; i >= 0; i--) {
-    const name = tags[i]![1]!.toLowerCase();
+    const name = tags[i]!.name;
     if (name.startsWith("/")) nextClose.set(name.slice(1), i);
-    else if (/^(h[1-6]|li)$/.test(name)) {
+    else {
       const end = nextClose.get(name);
       if (end !== undefined) ends.set(i, end);
     }
@@ -152,7 +161,7 @@ function* noteElements(chunk: string): Generator<{ name: string; content: string
     const end = ends.get(i);
     if (end === undefined) continue;
     const start = tags[i]!;
-    yield { name: start[1]!.toLowerCase(), content: chunk.slice(start.index + start[0].length, tags[end]!.index) };
+    yield { name: start.name, content: chunk.slice(start.end, tags[end]!.start) };
     i = end;
   }
 }
