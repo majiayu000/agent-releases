@@ -36,7 +36,13 @@ export const normalize = (text: string): string =>
 
 const blocks = (content: unknown): Block[] =>
   typeof content === "string" ? [{ type: "text", text: content }] : (content as Block[]);
-const plain = (content: unknown): string => blocks(content).map((b) => b.text ?? "").join("");
+// String content is already plain text; no synthetic block is needed.
+const plain = (content: unknown): string => {
+  if (typeof content === "string") return content;
+  const items = content as Block[];
+  if (items.length === 1 && typeof items[0]?.text === "string") return items[0].text;
+  return items.map((b) => b.text ?? "").join("");
+};
 
 /** Paths of every key in a record. Tool schemas are left out: they are counted under toolChars. */
 export function fieldPaths(value: unknown, prefix = "", into = new Set<string>()): Set<string> {
