@@ -17,6 +17,9 @@ export function stripMarkdownForX(text: string): { text: string; warnings: strin
     out = out.replace(/`/g, "");
     warnings.push(`removed ${backticks} backtick(s); X does not render Markdown`);
   }
+  // A line-leading bold marker is impossible without adjacent stars.
+  // Check after removing backticks, which can bring two stars together.
+  if (!out.includes("**")) return { text: out, warnings };
   let boldLines = 0;
   out = out
     .split("\n")
