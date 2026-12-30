@@ -37,7 +37,11 @@ function* rawLines(notes: string): Generator<string> {
 }
 
 /** Fenced examples are not release changes or section headings. */
-export function* proseLines(notes: string, maskFences = false): Generator<string> {
+export function proseLines(notes: string, maskFences = false): Generator<string> {
+  return scanProseLines(notes, maskFences ? "width" : "omit");
+}
+
+function* scanProseLines(notes: string, maskFences: "width" | "blank" | "omit"): Generator<string> {
   let fence: string | undefined;
   for (const raw of rawLines(notes)) {
     // split("\n") leaves the CR of a CRLF line ending; it is not fence info.
@@ -45,12 +49,14 @@ export function* proseLines(notes: string, maskFences = false): Generator<string
     const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
     if (fence) {
       if (match?.[1]?.startsWith(fence) && !match[2]!.trim()) fence = undefined;
-      if (maskFences) yield raw.replace(/[^\r]+/g, (part) => " ".repeat(part.length));
+      if (maskFences === "width") yield raw.replace(/[^\r]+/g, (part) => " ".repeat(part.length));
+      else if (maskFences === "blank") yield "";
       continue;
     }
     if (match && (!match[1]!.startsWith("`") || !match[2]!.includes("`"))) {
       fence = match[1]!;
-      if (maskFences) yield raw.replace(/[^\r]+/g, (part) => " ".repeat(part.length));
+      if (maskFences === "width") yield raw.replace(/[^\r]+/g, (part) => " ".repeat(part.length));
+      else if (maskFences === "blank") yield "";
       continue;
     }
     yield raw;
@@ -61,11 +67,15 @@ export function* proseLines(notes: string, maskFences = false): Generator<string
 const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+(?:-\s+)?/;
 
 /** Interpret Markdown section boundaries consistently in extraction and filtering. */
-export function* sectionLines(notes: string) {
+export function sectionLines(notes: string) {
+  return scanSectionLines(notes, "width");
+}
+
+function* scanSectionLines(notes: string, mask: "width" | "blank") {
   let paragraph: string | null = null;
   // Mask fences so an underline after a fenced block cannot complete the
   // preceding paragraph as a Setext heading.
-  for (const raw of proseLines(notes, true)) {
+  for (const raw of scanProseLines(notes, mask)) {
     const atx = raw.match(/^ {0,3}(#{1,6})(?:[\t ]+(.*)|\r?$)/);
     const underline = raw.match(/^ {0,3}(=+|-+)[ \t]*\r?$/);
     const heading: { level: number; title: string } | null = atx
@@ -84,7 +94,9 @@ export function* sectionLines(notes: string) {
 
 function* eligibleBullets(notes: string): Generator<string> {
   let excludedDepth: number | null = null;
-  for (const { raw, heading } of sectionLines(notes)) {
+  // Classification only needs a blank boundary at each fenced line.
+  // Keep the public width-preserving scan unchanged for offset-aware consumers.
+  for (const { raw, heading } of scanSectionLines(notes, "blank")) {
     if (heading) {
       const { level, title } = heading;
       if (excludedDepth !== null && level > excludedDepth) continue;
