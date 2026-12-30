@@ -100,7 +100,7 @@ export function parseVersionBlocks(html: string): Release[] {
     while ((m = re.exec(markers)) !== null) {
       // Formatting inside real HTML headings is presentation, not label text.
       const version = re === patterns[1]
-        ? /^\s*Grok Build\s+v?(\d+\.\d+\.\d+)\s*$/i.exec(m[1]!.replace(/<[^>]*>/g, ""))?.[1]
+        ? /^\s*Grok\s+Build\s+v?(\d+\.\d+\.\d+)\s*$/i.exec(decodeHtmlEntities(m[1]!.replace(/<[^>]*>/g, "")))?.[1]
         : m[1];
       if (!version) continue;
       if (seen.has(version)) continue;
