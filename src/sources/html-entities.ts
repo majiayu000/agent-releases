@@ -5,13 +5,21 @@ const LEGACY_NUMERIC = "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u00
 export function decodeHtmlEntities(text: string): string {
   // Decode only the source reference, never the replacement text: HTML
   // examples may intentionally display entity spellings such as &lt;.
-  return text.replace(/&(?:nbsp|amp|lt|gt|quot|#\d+|#[xX][0-9a-fA-F]+);/g, (entity) => {
+  return text.replace(/&(?:nbsp|amp|lt|gt|quot|apos|lsquo|rsquo|ldquo|rdquo|ndash|mdash|hellip|#\d+|#[xX][0-9a-fA-F]+);/g, (entity) => {
     switch (entity) {
       case "&nbsp;": return " ";
       case "&amp;": return "&";
       case "&lt;": return "<";
       case "&gt;": return ">";
       case "&quot;": return '"';
+      case "&apos;": return "'";
+      case "&lsquo;": return "‘";
+      case "&rsquo;": return "’";
+      case "&ldquo;": return "“";
+      case "&rdquo;": return "”";
+      case "&ndash;": return "–";
+      case "&mdash;": return "—";
+      case "&hellip;": return "…";
       default: {
         const digits = entity.slice(2, -1);
         const point = /^[xX]/.test(digits)
