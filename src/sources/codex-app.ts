@@ -35,7 +35,16 @@ export async function fetchCodexAppSince(
   const newer = all.slice(0, cursorIndex).reverse();
   // Include the cursor (or its nearest older numbered entry) as the baseline.
   // Slug dates can differ from build dates; do not infer builds from the slug.
-  let priorAppBuild = all.slice(cursorIndex).find(release => /^\d+\.\d+$/.test(release.displayVersion))?.displayVersion;
+  let priorAppBuild: string | undefined;
+  // Only the first numbered entry at or after the cursor matters. Walk the
+  // existing history instead of copying every older release reference.
+  for (let i = cursorIndex; i < all.length; i++) {
+    const build = all[i]!.displayVersion;
+    if (/^\d+\.\d+$/.test(build)) {
+      priorAppBuild = build;
+      break;
+    }
+  }
   for (const release of newer) {
     if (priorAppBuild) release.previousAppBuild = priorAppBuild;
     if (/^\d+\.\d+$/.test(release.displayVersion)) priorAppBuild = release.displayVersion;
