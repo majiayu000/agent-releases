@@ -219,9 +219,18 @@ export function pickDraftBullets(release: Release, max: number): string[] {
   if (release.product === "codex_app") return pickBullets(release.notes, max);
   const headlines: string[] = [];
   const features: string[] = [];
+  // A positive integer limit needs only the first max entries of each class.
+  // Later headlines outrank earlier features, so only a full headline buffer
+  // permits stopping the scan. Preserve slice semantics for other limits.
+  const bounded = Number.isInteger(max) && max > 0;
   for (const bullet of featureBullets(release.notes)) {
-    if (isHeadlineBullet(bullet)) headlines.push(bullet);
-    else if (release.product !== "grok_build" && isUserFacingBullet(bullet)) features.push(bullet);
+    if (isHeadlineBullet(bullet)) {
+      headlines.push(bullet);
+      if (bounded && headlines.length === max) break;
+    } else if ((!bounded || features.length < max) &&
+        release.product !== "grok_build" && isUserFacingBullet(bullet)) {
+      features.push(bullet);
+    }
   }
   const qualifying = [...headlines, ...features];
   return qualifying.length ? qualifying.slice(0, max) : pickBullets(release.notes, max);
