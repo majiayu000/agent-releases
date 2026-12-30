@@ -28,12 +28,16 @@ export async function fetchGrokBuildSince(
   if (afterVersion === null) return [all.reduce((latest, release) =>
     compareVersionIds(release.version, latest.version) > 0 ? release : latest)];
 
-  if (!all.some(release => compareVersionIds(release.version, afterVersion) <= 0)) {
+  let reached = false;
+  const newer: Release[] = [];
+  for (const release of all) {
+    if (compareVersionIds(release.version, afterVersion) > 0) newer.push(release);
+    else reached = true;
+  }
+  if (!reached) {
     throw new Error(`Grok changelog history does not reach ${afterVersion}`);
   }
-  const newer = all
-    .filter((r) => compareVersionIds(r.version, afterVersion) > 0)
-    .sort((a, b) => compareVersionIds(a.version, b.version));
+  newer.sort((a, b) => compareVersionIds(a.version, b.version));
 
   console.log(
     `[grok_build] parsed ${all.length} blocks; ${newer.length} newer than ${afterVersion}`,
