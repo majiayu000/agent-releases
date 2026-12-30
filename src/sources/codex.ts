@@ -25,14 +25,15 @@ function ghHeaders(): Record<string, string> {
 }
 
 function toRelease(rel: GhRelease): Release {
-  if (!rel.body?.trim()) throw new Error(`Missing Codex release notes: ${rel.tag_name}`);
+  const notes = rel.body?.trim();
+  if (!notes) throw new Error(`Missing Codex release notes: ${rel.tag_name}`);
   const display = rel.tag_name.replace(/^rust-v/, "").replace(/^v/, "");
   return {
     product: "codex",
     version: rel.tag_name,
     displayVersion: display,
     title: rel.name || `Codex ${rel.tag_name}`,
-    notes: rel.body?.trim() || "",
+    notes,
     url: rel.html_url,
   };
 }
