@@ -73,8 +73,10 @@ async function fetchClaudeReleasePages(
     for (const rel of list) {
       if (rel.draft || rel.prerelease || !/^v?\d+\.\d+\.\d+$/.test(rel.tag_name)) continue;
       if (afterVersion === null) return [rel];
-      all.push(rel);
-      if (!foundLastSeen && compareVersionIds(rel.tag_name, afterVersion) <= 0) foundLastSeen = true;
+      // Retain only newer rows, but scan the complete boundary page:
+      // GitHub can return releases out of version order.
+      if (compareVersionIds(rel.tag_name, afterVersion) > 0) all.push(rel);
+      else foundLastSeen = true;
     }
     if (afterVersion !== null && foundLastSeen) break;
 
@@ -97,10 +99,9 @@ async function fetchClaudeReleasePages(
  */
 export async function fetchClaudeSince(afterVersion: string | null): Promise<Release[]> {
   const stables = await fetchClaudeReleasePages(afterVersion);
-  const tip = stables[0];
-  if (!tip) throw new Error("Claude API returned no stable releases");
-
   if (afterVersion === null) {
+    const tip = stables[0];
+    if (!tip) throw new Error("Claude API returned no stable releases");
     const md = (tip.body?.trim().length ?? 0) < 40 ? await fetchChangelogMd() : null;
     const sections = md ? extractChangelogSections(md, [tip.tag_name.replace(/^v/, "")]) : new Map<string, string>();
     return [toRelease(tip, sections)];
@@ -110,7 +111,6 @@ export async function fetchClaudeSince(afterVersion: string | null): Promise<Rel
   const mapped: { rel: GhRelease; tag: string }[] = [];
   for (const rel of stables) {
     const tag = rel.tag_name.replace(/^v/, "");
-    if (compareVersionIds(tag, afterVersion) <= 0) continue;
     mapped.push({ rel, tag });
     if ((rel.body?.trim().length ?? 0) < 40) neededTags.push(tag);
   }
