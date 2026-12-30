@@ -75,6 +75,7 @@ export function parseCodexAppEntries(html: string): Release[] {
     .replace(/<!--[\s\S]*?-->/g, "");
 
   const releases: Release[] = [];
+  const seen = new Set<string>();
   // Consume every complete tag, not just <li>, so markup-like quoted
   // metadata on other elements cannot be mistaken for a release entry.
   const openRe = htmlTags();
@@ -107,24 +108,21 @@ export function parseCodexAppEntries(html: string): Release[] {
       throw new Error(`[codex_app] empty notes for ${id}`);
     }
 
-    releases.push({
+    // Validate notes on every entry, including duplicates, before retaining
+    // the first release with each id. No second full release collection is needed.
+    const release: Release = {
       product: "codex_app",
       version: id,
       displayVersion: titleVersion ?? announcementDay(inner, id),
       title: title || titleText || id,
       notes,
       url: `${CHANGELOG_URL}#${id}`,
-    });
+    };
+    if (seen.has(id)) continue;
+    seen.add(id);
+    releases.push(release);
   }
-
-  const seen = new Set<string>();
-  const unique: Release[] = [];
-  for (const r of releases) {
-    if (seen.has(r.version)) continue;
-    seen.add(r.version);
-    unique.push(r);
-  }
-  return unique;
+  return releases;
 }
 
 /** Scan complete tags, treating single- and double-quoted values as opaque. */
