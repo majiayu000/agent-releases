@@ -88,7 +88,7 @@ export function parseVersionBlocks(html: string): Release[] {
 
   const patterns: RegExp[] = [
     /^ {0,3}#{2,6}[ \t]+Grok Build[ \t]+v?(\d+\.\d+\.\d+)/gim,
-    /<h[1-6][^>]*>\s*Grok Build\s+v?(\d+\.\d+\.\d+)\s*<\/h[1-6]>/gi,
+    /<h[1-6][^>]*>((?:[^<]|<\/?(?:a|b|code|em|i|span|strong)(?=[\s/>])[^>]*>)*)<\/h[1-6]>/gi,
     // Do not re-admit rejected Markdown heading candidates through the fallback.
     /(?<!##[ \t]+)Grok Build\s+v?(\d+\.\d+\.\d+)/gi,
     /Latest\s+v?(\d+\.\d+\.\d+)/gi,
@@ -98,7 +98,11 @@ export function parseVersionBlocks(html: string): Release[] {
     re.lastIndex = 0;
     let m: RegExpExecArray | null;
     while ((m = re.exec(markers)) !== null) {
-      const version = m[1]!;
+      // Formatting inside real HTML headings is presentation, not label text.
+      const version = re === patterns[1]
+        ? /^\s*Grok Build\s+v?(\d+\.\d+\.\d+)\s*$/i.exec(m[1]!.replace(/<[^>]*>/g, ""))?.[1]
+        : m[1];
+      if (!version) continue;
       if (seen.has(version)) continue;
       // Prefer heading-style hits; skip ultra-late generic matches if we already have many
       seen.add(version);
