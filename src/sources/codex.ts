@@ -56,6 +56,7 @@ export async function fetchLatestCodex(): Promise<Release | null> {
 export async function fetchCodexSince(afterVersion: string | null): Promise<Release[]> {
   const headers = ghHeaders();
   const rust: GhRelease[] = [];
+  let hasStable = false;
   let foundLastSeen = afterVersion === null;
   let apiOk = false;
   let lastStatus = 0;
@@ -76,9 +77,15 @@ export async function fetchCodexSince(afterVersion: string | null): Promise<Rele
       if (list.length === 0) break;
       for (const rel of list) {
         if (rel.draft || rel.prerelease || !isRustTag(rel.tag_name)) continue;
-        rust.push(rel);
-        if (afterVersion === null) break; // seed: first stable Rust release
-        if (!foundLastSeen && compareVersionIds(rel.tag_name, afterVersion) <= 0) foundLastSeen = true;
+        hasStable = true;
+        if (afterVersion === null) {
+          rust.push(rel);
+          break; // seed: first stable Rust release
+        }
+        // Keep scanning the boundary page (it need not be version-sorted),
+        // but retain only the releases that will actually be returned.
+        if (compareVersionIds(rel.tag_name, afterVersion) > 0) rust.push(rel);
+        else foundLastSeen = true;
       }
       if (afterVersion === null ? rust.length > 0 : foundLastSeen) break;
 
@@ -94,17 +101,14 @@ export async function fetchCodexSince(afterVersion: string | null): Promise<Rele
       throw new Error(`[codex] incomplete release history before ${afterVersion}`);
     }
 
-    if (!rust.length) throw new Error("Codex API returned no stable rust releases");
+    if (!hasStable) throw new Error("Codex API returned no stable rust releases");
 
     if (afterVersion === null) {
       const tip = rust[0];
       return tip ? [toRelease(tip)] : [];
     }
 
-    const newer = rust
-      .filter((r) => compareVersionIds(r.tag_name, afterVersion) > 0)
-      .sort((a, b) => compareVersionIds(a.tag_name, b.tag_name));
-    return newer.map(toRelease);
+    return rust.sort((a, b) => compareVersionIds(a.tag_name, b.tag_name)).map(toRelease);
   }
 
   throw new Error(`[codex] release API failed (${lastStatus || "network error"}); state unchanged`);
