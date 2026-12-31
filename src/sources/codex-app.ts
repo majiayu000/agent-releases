@@ -92,8 +92,7 @@ export function parseCodexAppEntries(html: string): Release[] {
   while ((om = openRe.exec(cleaned)) !== null) {
     if (om[1]?.toLowerCase() !== "li") continue;
     const attrs = om[2] ?? "";
-    const id = attr(attrs, "id");
-    const topicsRaw = attr(attrs, "data-codex-topics");
+    const [id, topicsRaw] = entryAttrs(attrs);
     if (!id || !topicsRaw) continue;
     if (!/^codex-\d{4}-\d{2}-\d{2}/.test(id)) continue;
     const topics = topicsRaw.split(",").map((t) => t.trim()).filter(Boolean);
@@ -157,10 +156,29 @@ export function compareChangelogIds(a: string, b: string): number {
   return a.localeCompare(b);
 }
 
-function attr(attrs: string, name: string): string | null {
-  // Tokenize complete attribute values before checking the name, so `data-id`
+function attrTokens(attrs: string) {
+  // Tokenize complete attribute values before checking a name, so `data-id`
   // and attribute-like text inside quoted metadata cannot impersonate `id`.
-  for (const [, key, double, single, bare] of attrs.matchAll(/\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+  return attrs.matchAll(/\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g);
+}
+
+function entryAttrs(attrs: string): [string | null, string | null] {
+  // Read the two entry fields with one traversal. Undefined means not yet
+  // encountered; null retains the existing first valueless occurrence.
+  let id: string | null | undefined;
+  let topics: string | null | undefined;
+  for (const [, key, double, single, bare] of attrTokens(attrs)) {
+    const name = key?.toLowerCase();
+    const value = double ?? single ?? bare ?? null;
+    if (name === "id" && id === undefined) id = value;
+    else if (name === "data-codex-topics" && topics === undefined) topics = value;
+    if (id !== undefined && topics !== undefined) break;
+  }
+  return [id ?? null, topics ?? null];
+}
+
+function attr(attrs: string, name: string): string | null {
+  for (const [, key, double, single, bare] of attrTokens(attrs)) {
     if (key?.toLowerCase() === name) return double ?? single ?? bare ?? null;
   }
   return null;
