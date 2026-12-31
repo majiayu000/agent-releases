@@ -21,17 +21,12 @@ export function stripMarkdownForX(text: string): { text: string; warnings: strin
   // Check after removing backticks, which can bring two stars together.
   if (!out.includes("**")) return { text: out, warnings };
   let boldLines = 0;
-  out = out
-    .split("\n")
-    .map((line) => {
-      // Splitting on LF leaves the CR in CRLF lines; preserve it separately.
-      const m = line.match(/^(\s*)\*\*(.*)(\r?)$/);
-      if (!m) return line;
-      boldLines++;
-      // Drop the opening ** and the closing ** that pairs with it on the same line.
-      return `${m[1]}${m[2]!.replace(/\*\*/, "")}${m[3]}`;
-    })
-    .join("\n");
+  // Match only at the start or after LF. Leave the next LF for the following
+  // match and keep indentation within one line, including on blank lines.
+  out = out.replace(/(^|\n)([^\S\n]*)\*\*(.*)(\r?)(?=\n|$)/g, (_, start, indent, body: string, cr) => {
+    boldLines++;
+    return start + indent + body.replace(/\*\*/, "") + cr;
+  });
   if (boldLines > 0) {
     warnings.push(`removed line-leading ** bold on ${boldLines} line(s); X does not render Markdown`);
   }
