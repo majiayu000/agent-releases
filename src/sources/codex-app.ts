@@ -232,6 +232,11 @@ function parseTitle(text: string): { title: string; version: string | null } {
 
 
 function htmlToText(html: string): string {
+  return htmlToLines(html).join("\n");
+}
+
+/** Return trimmed, nonempty lines so fallback callers can use them directly. */
+function htmlToLines(html: string): string[] {
   // Strip complete tags, including any greater-than characters in quoted
   // tooltips or metadata, rather than leaking attributes into release prose.
   const withBreaks = html.replace(/<(?:"[^"]*"|'[^']*'|[^'">])+>/g, (tag) => {
@@ -249,7 +254,7 @@ function htmlToText(html: string): string {
     if (line) lines[write++] = line;
   }
   lines.length = write;
-  return lines.join("\n");
+  return lines;
 }
 
 /** Find real section headings, ignoring markup-shaped attribute values. */
@@ -318,7 +323,7 @@ export function articleToNotes(articleHtml: string): string {
       summary = htmlToText(paragraph).trim();
       if (summary) break;
     }
-    summary ||= htmlToText(body).split("\n").find(Boolean) ?? "";
+    summary ||= htmlToLines(body)[0] ?? "";
     if (!heading && !summary) continue;
     // pickBullets excludes a fix section until a heading of the same depth.
     if (inFixSection) {
@@ -329,10 +334,7 @@ export function articleToNotes(articleHtml: string): string {
   }
   if (!matched) {
     // Fallback: keep every nonempty line as a bullet (not only the first).
-    for (const line of htmlToText(articleHtml).split("\n")) {
-      const trimmed = line.trim();
-      if (trimmed) parts.push(`- ${trimmed}`);
-    }
+    for (const line of htmlToLines(articleHtml)) parts.push(`- ${line}`);
   }
   return parts.join("\n");
 }
