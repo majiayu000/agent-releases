@@ -145,11 +145,21 @@ export function summarizeRun(dir: string): RunSummary {
   };
 }
 
+// Ignore sibling files such as .DS_Store or a saved report. Keep links and
+// unknown entry types so traversal still reports broken or incomplete runs.
+function comparisonEntries(dir: string): string[] {
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const names = entries.filter(entry => !entry.isFile()).map(entry => entry.name);
+  // A run directory passed at the wrong level must not become an empty report.
+  if (entries.length && !names.length) throw new Error(`expected subdirectories in ${dir}`);
+  return names.sort();
+}
+
 /** One summary per version and suite. Repeats have to agree, or the result cannot be trusted. */
 export function summarizeAll(root: string) {
   const out: Record<string, Record<string, { runs: number; repeatable: boolean; summary: RunSummary }>> = {};
-  for (const version of readdirSync(root).sort()) {
-    for (const run of readdirSync(join(root, version)).sort()) {
+  for (const version of comparisonEntries(root)) {
+    for (const run of comparisonEntries(join(root, version))) {
       const suite = run.replace(/-\d+$/, "");
       const summary = summarizeRun(join(root, version, run));
       const entry = ((out[version] ??= {})[suite] ??= { runs: 0, repeatable: true, summary });

@@ -1,0 +1,41 @@
+import { expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { summarizeAll } from "./summarize.ts";
+
+function withRuns(check: (root: string) => void) {
+  const root = mkdtempSync(join(tmpdir(), "compare-layout-"));
+  try {
+    for (const run of ["base-2", "base-1"]) {
+      const dir = join(root, "2.1.352", run);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "exit-code.txt"), "0\n");
+      const body = { system: "sys", tools: [], messages: [{ role: "user", content: "hi" }] };
+      writeFileSync(join(dir, "requests.jsonl"), JSON.stringify({ isMain: true, body }));
+    }
+    check(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+for (const file of [".DS_Store", "2.1.352/result.json"]) {
+  test(`comparison ignores regular file ${file} alongside directories`, () => {
+    withRuns(root => {
+      const expected = summarizeAll(root);
+      expect(expected["2.1.352"]!.base).toMatchObject({ runs: 2, repeatable: true });
+      writeFileSync(join(root, file), "not a run");
+      expect(summarizeAll(root)).toEqual(expected);
+    });
+  });
+}
+
+test("comparison still rejects a misplaced root or an incomplete repeat", () => {
+  withRuns(root => {
+    const version = join(root, "2.1.352");
+    expect(() => summarizeAll(version)).toThrow();
+    mkdirSync(join(version, "base-3"));
+    expect(() => summarizeAll(root)).toThrow();
+  });
+});
