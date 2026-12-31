@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { summarizeAll } from "./summarize.ts";
@@ -36,6 +36,21 @@ test("comparison still rejects a misplaced root or an incomplete repeat", () => 
     const version = join(root, "2.1.352");
     expect(() => summarizeAll(version)).toThrow();
     mkdirSync(join(version, "base-3"));
+    expect(() => summarizeAll(root)).toThrow();
+  });
+});
+
+test("a matching third run cannot undo a mismatch or replace the first summary", () => {
+  withRuns(root => {
+    const version = join(root, "2.1.352");
+    cpSync(join(version, "base-1"), join(version, "base-3"), { recursive: true });
+    writeFileSync(join(version, "base-2", "exit-code.txt"), "1\n");
+    expect(summarizeAll(root)["2.1.352"]!.base).toMatchObject({
+      runs: 3, repeatable: false, summary: { exitCode: 0 },
+    });
+
+    // A mismatch settles repeatability, but later runs still need validation.
+    mkdirSync(join(version, "base-4"));
     expect(() => summarizeAll(root)).toThrow();
   });
 });
