@@ -164,7 +164,10 @@ export function summarizeAll(root: string) {
       const summary = summarizeRun(join(root, version, run));
       const entry = ((out[version] ??= {})[suite] ??= { runs: 0, repeatable: true, summary });
       entry.runs++;
-      if (JSON.stringify(entry.summary) !== JSON.stringify(summary)) entry.repeatable = false;
+      // Only a repeat can disagree, and a later match cannot undo a mismatch.
+      if (entry.runs > 1 && entry.repeatable) {
+        entry.repeatable = JSON.stringify(entry.summary) === JSON.stringify(summary);
+      }
     }
   }
   return out;
