@@ -71,13 +71,17 @@ function* lines(path: string): Generator<Json> {
       const chunk = decoder.write(buffer.subarray(0, count));
       let start = 0;
       for (let end = chunk.indexOf("\n"); end !== -1; end = chunk.indexOf("\n", start)) {
-        pieces.push(chunk.slice(start, end));
-        const line = pieces.join("");
-        pieces.length = 0;
+        let line = chunk.slice(start, end);
+        // Only records that started in an earlier chunk need reassembly.
+        if (pieces.length) {
+          pieces.push(line);
+          line = pieces.join("");
+          pieces.length = 0;
+        }
         if (line.trim()) yield JSON.parse(line);
         start = end + 1;
       }
-      pieces.push(chunk.slice(start));
+      if (start < chunk.length) pieces.push(chunk.slice(start));
     }
     const tail = pieces.join("") + decoder.end();
     if (tail.trim()) yield JSON.parse(tail);
