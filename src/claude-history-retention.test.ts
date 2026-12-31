@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { selectRadarCandidate } from "./filter.ts";
 import { fetchClaudeSince, fetchLatestClaude } from "./sources/claude.ts";
 
 function row(patch: number, prerelease = false) {
@@ -63,4 +64,18 @@ test("unordered boundary pages, empty history and seeding preserve Claude semant
     expect((await fetchLatestClaude())?.version).toBe("2.0.9");
     await expect(fetchClaudeSince("2.0.0")).rejects.toThrow("incomplete release history");
   });
+});
+
+test("a Claude release repeated across pages cannot displace the next patch in a bundle", async () => {
+  const first = { ...row(1), body: "- Added /resume support for switching between local projects" };
+  const second = { ...row(2), body: "- Added /config support for changing the terminal theme" };
+  const page = [...Array.from({ length: 28 }, (_, i) => row(30 - i, true)), second, first];
+  const walk = (overlap: boolean) => mockPages(
+    [page, overlap ? [first, row(0)] : [row(0)]], () => fetchClaudeSince("2.0.0"),
+  );
+  const control = await walk(false);
+  const repeated = await walk(true);
+  expect(selectRadarCandidate(control, "2.0.0").candidate?.coveredVersions).toEqual(["2.0.1", "2.0.2"]);
+  expect(selectRadarCandidate(repeated, "2.0.0")).toEqual(selectRadarCandidate(control, "2.0.0"));
+  expect(repeated).toEqual(control);
 });
