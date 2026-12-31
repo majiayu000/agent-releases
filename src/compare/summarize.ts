@@ -49,10 +49,11 @@ const plain = (content: unknown): string => {
 export function fieldPaths(value: unknown, prefix = "", into = new Set<string>()): Set<string> {
   if (Array.isArray(value)) for (const v of value) fieldPaths(v, `${prefix}[]`, into);
   else if (value && typeof value === "object")
-    for (const [k, v] of Object.entries(value)) {
+    // Session records are parsed JSON. Enumerate keys without building a pair per field.
+    for (const k of Object.keys(value)) {
       const path = prefix ? `${prefix}.${k}` : k;
       into.add(path);
-      if (k !== "tools" && k !== "tool_input") fieldPaths(v, path, into);
+      if (k !== "tools" && k !== "tool_input") fieldPaths((value as Json)[k], path, into);
     }
   return into;
 }
