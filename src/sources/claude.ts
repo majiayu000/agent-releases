@@ -57,6 +57,7 @@ async function fetchClaudeReleasePages(
 ): Promise<GhRelease[]> {
   const headers = ghHeaders();
   const all: GhRelease[] = [];
+  const seenTags = new Set<string>();
   let foundLastSeen = afterVersion === null;
 
   for (let page = 1; page <= MAX_PAGES; page++) {
@@ -75,8 +76,15 @@ async function fetchClaudeReleasePages(
       if (afterVersion === null) return [rel];
       // Retain only newer rows, but scan the complete boundary page:
       // GitHub can return releases out of version order.
-      if (compareVersionIds(rel.tag_name, afterVersion) > 0) all.push(rel);
-      else foundLastSeen = true;
+      if (compareVersionIds(rel.tag_name, afterVersion) <= 0) {
+        foundLastSeen = true;
+        continue;
+      }
+      // A newly published release can shift a tag onto the next page.
+      // Keep its first stable occurrence so the radar sees one version step.
+      if (seenTags.has(rel.tag_name)) continue;
+      seenTags.add(rel.tag_name);
+      all.push(rel);
     }
     if (afterVersion !== null && foundLastSeen) break;
 
