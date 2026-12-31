@@ -4,8 +4,9 @@
  * usage: bun src/compare/summarize.ts <raw dir> > result.json
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readdirSync, readSync } from "node:fs";
 import { join } from "node:path";
+import { StringDecoder } from "node:string_decoder";
 
 type Block = { type: string; text?: string; content?: unknown; tool_use_id?: string };
 type Json = Record<string, any>;
@@ -56,22 +57,49 @@ export function fieldPaths(value: unknown, prefix = "", into = new Set<string>()
   return into;
 }
 
-const lines = (path: string): Json[] =>
-  existsSync(path) ? readFileSync(path, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)) : [];
+// Only hold one chunk and any unfinished record, not every request body.
+function* lines(path: string): Generator<Json> {
+  if (!existsSync(path)) return;
+  const decoder = new StringDecoder("utf8");
+  const buffer = Buffer.allocUnsafe(64 * 1024);
+  const pieces: string[] = [];
+  const fd = openSync(path, "r");
+  try {
+    let count: number;
+    while ((count = readSync(fd, buffer, 0, buffer.length, null)) > 0) {
+      const chunk = decoder.write(buffer.subarray(0, count));
+      let start = 0;
+      for (let end = chunk.indexOf("\n"); end !== -1; end = chunk.indexOf("\n", start)) {
+        pieces.push(chunk.slice(start, end));
+        const line = pieces.join("");
+        pieces.length = 0;
+        if (line.trim()) yield JSON.parse(line);
+        start = end + 1;
+      }
+      pieces.push(chunk.slice(start));
+    }
+    const tail = pieces.join("") + decoder.end();
+    if (tail.trim()) yield JSON.parse(tail);
+  } finally {
+    closeSync(fd);
+  }
+}
 
-export function summarizeRequests(requests: Json[]): Omit<RunSummary, "exitCode" | "hooks" | "logFields"> {
+export function summarizeRequests(requests: Iterable<Json>): Omit<RunSummary, "exitCode" | "hooks" | "logFields"> {
   let firstMain: Json | undefined;
   let lastMain: Json | undefined;
   const tokenChecks: number[] = [];
   // Only the first and last main requests contribute to the report. Keep
   // those references and collect actual token checks in one pass.
-  requests.forEach((r) => {
+  const collect = (r: Json) => {
     if (r.isMain) {
       firstMain ??= r;
       lastMain = r;
     }
     if (typeof r.countTokens === "number") tokenChecks.push(r.countTokens);
-  });
+  };
+  if (Array.isArray(requests)) requests.forEach(collect);
+  else for (const record of requests) collect(record);
   const first = firstMain?.body;
   const last = lastMain?.body;
   if (!first || !last) throw new Error("the client sent no main request");
@@ -107,7 +135,7 @@ export function summarizeRun(dir: string): RunSummary {
   return {
     exitCode: Number(readFileSync(join(dir, "exit-code.txt"), "utf8")),
     ...summarizeRequests(lines(join(dir, "requests.jsonl"))),
-    hooks: lines(join(dir, "hooks.jsonl")).map((h) => h.hook_event_name),
+    hooks: Array.from(lines(join(dir, "hooks.jsonl")), (h) => h.hook_event_name),
     logFields: Object.fromEntries(Object.entries(logFields).sort().map(([k, v]) => [k, { fields: v.size, hash: hash([...v].sort().join("\n")) }])),
   };
 }
