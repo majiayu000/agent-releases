@@ -95,8 +95,8 @@ export function parseCodexAppEntries(html: string): Release[] {
     const [id, topicsRaw] = entryAttrs(attrs);
     if (!id || !topicsRaw) continue;
     if (!/^codex-\d{4}-\d{2}-\d{2}/.test(id)) continue;
-    const topics = topicsRaw.split(",").map((t) => t.trim()).filter(Boolean);
-    if (!topics.includes("codex-app")) continue;
+    // Check complete comma-delimited tokens without materializing split/map/filter arrays.
+    if (!/(?:^|,)\s*codex-app\s*(?:,|$)/.test(topicsRaw)) continue;
 
     const innerStart = om.index + om[0].length;
     // Bound the search window; changelog entries are far smaller than the full page.
