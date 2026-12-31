@@ -61,6 +61,20 @@ export function allowedTools(calls: PlannedCall[]): string[] {
  * It is not a real tokenizer. It only has to be the same for every version.
  */
 export function estimateTokens(text: string): number {
-  const ascii = text.replace(/[^\x00-\x7f]/g, "").length;
+  // Avoid allocating a filtered copy. Keep the historical UTF-16 code-unit
+  // count (including surrogate halves), not a code-point or tokenizer count.
+  if (!/[^\x00-\x7f]/.test(text)) return Math.ceil(text.length / 3.5);
+  let ascii = 0;
+  let i = 0;
+  for (; i + 3 < text.length; i += 4) {
+    const a = text.charCodeAt(i);
+    const b = text.charCodeAt(i + 1);
+    const c = text.charCodeAt(i + 2);
+    const d = text.charCodeAt(i + 3);
+    if ((a | b | c | d) <= 0x7f) ascii += 4;
+    else ascii += Number(a <= 0x7f) + Number(b <= 0x7f) + Number(c <= 0x7f) + Number(d <= 0x7f);
+  }
+  for (; i < text.length; i++) if (text.charCodeAt(i) <= 0x7f) ascii++;
+
   return Math.ceil(ascii / 3.5) + (text.length - ascii);
 }
