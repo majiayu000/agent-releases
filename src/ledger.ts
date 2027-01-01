@@ -51,11 +51,18 @@ export function readLedger(): LedgerEntry[] {
 }
 
 export function pendingPosts(): LedgerEntry[] {
+  return readLedgerSnapshot().pending;
+}
+
+/** Keep the pending check and its input together for the offline D1 exporter. */
+export function readLedgerSnapshot() {
+  const entries = readLedger();
   const latest = new Map<string, LedgerEntry>();
-  for (const entry of readLedger()) {
+  for (const entry of entries) {
     if (!entry.dryRun) latest.set(`${entry.product}:${entry.version}`, entry);
   }
-  return [...latest.values()].filter((entry) => !entry.tweetId || entry.replyPending);
+  const pending = [...latest.values()].filter((entry) => !entry.tweetId || entry.replyPending);
+  return { entries, pending };
 }
 
 let postingDayFormatter: Intl.DateTimeFormat | undefined;
