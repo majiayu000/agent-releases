@@ -1,8 +1,9 @@
 /** Run from a checkout with a freshly restored publication-state/.state snapshot. */
-import { readLedger, pendingPosts, postingDay } from "../src/ledger.ts";
+import { readLedgerSnapshot, postingDay, type LedgerEntry } from "../src/ledger.ts";
 import { readState } from "../src/state.ts";
 
-if (pendingPosts().length) throw new Error("Reconcile pending X outcomes before switching publishers");
+const { entries, pending } = readLedgerSnapshot();
+if (pending.length) throw new Error("Reconcile pending X outcomes before switching publishers");
 const quote = (value: string) => "'" + value.replace(/'/g, "''") + "'";
 const statements: string[] = [];
 for (const product of ["claude", "codex", "codex_app", "grok_build"] as const) {
@@ -15,8 +16,8 @@ for (const product of ["claude", "codex", "codex_app", "grok_build"] as const) {
   statements.push(`INSERT INTO cursors (product, version) VALUES (${quote(product)}, ${quote(version)});`);
 }
 // Retain one confirmed success per product/version, including deleted posts.
-const posted = new Map<string, ReturnType<typeof readLedger>[number]>();
-for (const entry of readLedger()) if (!entry.dryRun && entry.tweetId) {
+const posted = new Map<string, LedgerEntry>();
+for (const entry of entries) if (!entry.dryRun && entry.tweetId) {
   for (const version of [entry.version, ...(entry.coveredVersions ?? [])]) {
     posted.set(`${entry.product}:${version}`, { ...entry, version });
   }
