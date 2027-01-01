@@ -55,7 +55,10 @@ export function fieldPaths(value: unknown, prefix = "", into = new Set<string>()
   else if (value && typeof value === "object")
     // Session records are parsed JSON. Enumerate keys without building a pair per field.
     for (const k of Object.keys(value)) {
-      const path = prefix ? `${prefix}.${k}` : k;
+      // A literal "meta.id" must not merge with id nested under meta.
+      // Quote ambiguous keys only; ordinary paths keep their existing hashes.
+      const key = !k || /[.\[\n\uD800-\uDFFF]/u.test(k) ? "[" + JSON.stringify(k) + "]" : k;
+      const path = prefix ? `${prefix}.${key}` : key;
       into.add(path);
       if (k !== "tools" && k !== "tool_input") fieldPaths((value as Json)[k], path, into);
     }

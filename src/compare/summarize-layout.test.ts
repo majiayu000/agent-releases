@@ -134,3 +134,21 @@ test("comparison preserves custom hook names verbatim", () => {
     });
   });
 });
+
+test("comparison distinguishes literal session keys from nested field paths", () => {
+  withRuns(root => {
+    const version = join(root, "2.1.352");
+    const write = (run: string, fields: object) =>
+      writeFileSync(join(version, run, "session.jsonl"), JSON.stringify({ type: "entry", ...fields }));
+    write("base-1", { meta: {}, "meta.id": 1 });
+    write("base-2", { meta: { id: 1 } });
+    expect(summarizeAll(root)["2.1.352"]!.base).toMatchObject({ runs: 2, repeatable: false });
+
+    for (const run of ["base-1", "base-2"]) {
+      write(run, { meta: { id: 1 }, "meta.id": 2, items: [{ name: "x" }], "items[].name": "y" });
+    }
+    expect(summarizeAll(root)["2.1.352"]!.base).toMatchObject({
+      repeatable: true, summary: { logFields: { entry: { fields: 7 } } },
+    });
+  });
+});
