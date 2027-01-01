@@ -179,9 +179,13 @@ export function summarizeAll(root: string) {
   // the byte buffer is shared; UTF-8 decoding and fragments stay file-local.
   let buffer: Buffer | undefined;
   for (const version of comparisonEntries(root)) {
-    for (const run of comparisonEntries(join(root, version))) {
+    const versionDir = join(root, version);
+    const runs = comparisonEntries(versionDir);
+    // An empty version would otherwise disappear from an apparently complete report.
+    if (!runs.length) throw new Error(`no runs in ${versionDir}`);
+    for (const run of runs) {
       const suite = run.replace(/-\d+$/, "");
-      const summary = summarizeRunWithBuffer(join(root, version, run), buffer ??= readBuffer());
+      const summary = summarizeRunWithBuffer(join(versionDir, run), buffer ??= readBuffer());
       const entry = ((out[version] ??= {})[suite] ??= { runs: 0, repeatable: true, summary });
       entry.runs++;
       // Only a repeat can disagree, and a later match cannot undo a mismatch.
