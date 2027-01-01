@@ -109,3 +109,28 @@ test("sequential JSONL reads share one scratch buffer, not decoded contents", ()
     expect(allocations).toBe(1);
   });
 });
+
+test("comparison rejects malformed hook names even when repeats agree", () => {
+  withRuns(root => {
+    for (const name of [undefined, null, false, 5, [], {}, "", " \t"]) {
+      for (const run of ["base-1", "base-2"]) {
+        const file = join(root, "2.1.352", run, "hooks.jsonl");
+        writeFileSync(file, '{"hook_event_name":"Start"}\n' + JSON.stringify({ hook_event_name: name }));
+      }
+      expect(() => summarizeAll(root)).toThrow("hook_event_name");
+    }
+  });
+});
+
+test("comparison preserves custom hook names verbatim", () => {
+  withRuns(root => {
+    const names = ["Start", "  新事件  ", "Start"];
+    for (const run of ["base-1", "base-2"]) {
+      const file = join(root, "2.1.352", run, "hooks.jsonl");
+      writeFileSync(file, names.map(name => JSON.stringify({ hook_event_name: name })).join("\n"));
+    }
+    expect(summarizeAll(root)["2.1.352"]!.base).toMatchObject({
+      runs: 2, repeatable: true, summary: { hooks: names },
+    });
+  });
+});
