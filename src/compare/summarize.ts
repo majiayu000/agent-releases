@@ -134,11 +134,19 @@ export function summarizeRequests(requests: Iterable<Json>): Omit<RunSummary, "e
   };
 }
 
+function readExitCode(path: string): number {
+  // run-one.sh writes a shell status. An empty file is not a successful run.
+  const raw = readFileSync(path, "utf8").trim();
+  const code = Number(raw);
+  if (!/^\d+$/.test(raw) || code > 255) throw new Error(`invalid exit status in ${path}`);
+  return code;
+}
+
 export function summarizeRun(dir: string): RunSummary {
   const logFields: Record<string, Set<string>> = {};
   for (const record of lines(join(dir, "session.jsonl"))) fieldPaths(record, "", (logFields[record.type] ??= new Set()));
   return {
-    exitCode: Number(readFileSync(join(dir, "exit-code.txt"), "utf8")),
+    exitCode: readExitCode(join(dir, "exit-code.txt")),
     ...summarizeRequests(lines(join(dir, "requests.jsonl"))),
     hooks: Array.from(lines(join(dir, "hooks.jsonl")), (h) => h.hook_event_name),
     logFields: Object.fromEntries(Object.entries(logFields).sort().map(([k, v]) => [k, { fields: v.size, hash: hash([...v].sort().join("\n")) }])),
