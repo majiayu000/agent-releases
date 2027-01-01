@@ -90,3 +90,29 @@ describe("plan", () => {
     expect(estimateTokens("note")).toBe(2);
   });
 });
+
+test("a duplicate tool result cannot hide a failure in the final request", () => {
+  const failure = { role: "user", content: [
+    { type: "tool_result", tool_use_id: "toolu_a", content: "failed", is_error: true },
+  ] };
+  expect(() => summarizeRequests([request(start), request([...start, failure, result("ok")])]))
+    .toThrow("duplicate tool_use_id");
+});
+
+test("each tool result needs a nonblank string id", () => {
+  for (const id of [undefined, null, false, 1, [], {}, "", " \t"]) {
+    const block = { type: "tool_result", tool_use_id: id, content: "ok" };
+    expect(() => summarizeRequests([request([...start, { role: "user", content: [block] }])]))
+      .toThrow("invalid tool_use_id");
+  }
+});
+
+test("earlier requests can repeat tool history, and distinct ids keep identical outputs", () => {
+  const second = { role: "user", content: [
+    { type: "tool_result", tool_use_id: "toolu_b", content: "ok" },
+  ] };
+  const history = [...start, result("ok")];
+  const { results } = summarizeRequests([request(history), request([...history, second])]);
+  expect(Object.keys(results)).toEqual(["toolu_a", "toolu_b"]);
+  expect(results.toolu_a).toEqual(results.toolu_b);
+});
