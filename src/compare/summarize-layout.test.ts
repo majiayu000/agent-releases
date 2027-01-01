@@ -40,6 +40,16 @@ test("comparison still rejects a misplaced root or an incomplete repeat", () => 
   });
 });
 
+test("comparison does not silently omit a version without runs", () => {
+  withRuns(root => {
+    const version = join(root, "2.1.353");
+    mkdirSync(version);
+    expect(() => summarizeAll(root)).toThrow(version);
+    // A completely empty comparison root still has no versions to report.
+    expect(summarizeAll(version)).toEqual({});
+  });
+});
+
 test("a matching third run cannot undo a mismatch or replace the first summary", () => {
   withRuns(root => {
     const version = join(root, "2.1.352");
