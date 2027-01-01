@@ -63,10 +63,9 @@ export function fieldPaths(value: unknown, prefix = "", into = new Set<string>()
 }
 
 // Only hold one chunk and any unfinished record, not every request body.
-function* lines(path: string): Generator<Json> {
+function* lines(path: string, buffer: Buffer): Generator<Json> {
   if (!existsSync(path)) return;
   const decoder = new StringDecoder("utf8");
-  const buffer = Buffer.allocUnsafe(64 * 1024);
   const pieces: string[] = [];
   const fd = openSync(path, "r");
   try {
@@ -146,13 +145,19 @@ function readExitCode(path: string): number {
   return code;
 }
 
+const readBuffer = () => Buffer.allocUnsafe(64 * 1024);
+
 export function summarizeRun(dir: string): RunSummary {
+  return summarizeRunWithBuffer(dir, readBuffer());
+}
+
+function summarizeRunWithBuffer(dir: string, buffer: Buffer): RunSummary {
   const logFields: Record<string, Set<string>> = {};
-  for (const record of lines(join(dir, "session.jsonl"))) fieldPaths(record, "", (logFields[record.type] ??= new Set()));
+  for (const record of lines(join(dir, "session.jsonl"), buffer)) fieldPaths(record, "", (logFields[record.type] ??= new Set()));
   return {
     exitCode: readExitCode(join(dir, "exit-code.txt")),
-    ...summarizeRequests(lines(join(dir, "requests.jsonl"))),
-    hooks: Array.from(lines(join(dir, "hooks.jsonl")), (h) => h.hook_event_name),
+    ...summarizeRequests(lines(join(dir, "requests.jsonl"), buffer)),
+    hooks: Array.from(lines(join(dir, "hooks.jsonl"), buffer), (h) => h.hook_event_name),
     logFields: Object.fromEntries(Object.entries(logFields).sort().map(([k, v]) => [k, { fields: v.size, hash: hash([...v].sort().join("\n")) }])),
   };
 }
@@ -170,10 +175,13 @@ function comparisonEntries(dir: string): string[] {
 /** One summary per version and suite. Repeats have to agree, or the result cannot be trusted. */
 export function summarizeAll(root: string) {
   const out: Record<string, Record<string, { runs: number; repeatable: boolean; summary: RunSummary }>> = {};
+  // Each file is consumed synchronously before the next one starts. Only
+  // the byte buffer is shared; UTF-8 decoding and fragments stay file-local.
+  let buffer: Buffer | undefined;
   for (const version of comparisonEntries(root)) {
     for (const run of comparisonEntries(join(root, version))) {
       const suite = run.replace(/-\d+$/, "");
-      const summary = summarizeRun(join(root, version, run));
+      const summary = summarizeRunWithBuffer(join(root, version, run), buffer ??= readBuffer());
       const entry = ((out[version] ??= {})[suite] ??= { runs: 0, repeatable: true, summary });
       entry.runs++;
       // Only a repeat can disagree, and a later match cannot undo a mismatch.
