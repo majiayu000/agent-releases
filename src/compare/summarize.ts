@@ -152,12 +152,19 @@ export function summarizeRun(dir: string): RunSummary {
 }
 
 function summarizeRunWithBuffer(dir: string, buffer: Buffer): RunSummary {
+  const hooksPath = join(dir, "hooks.jsonl");
   const logFields: Record<string, Set<string>> = {};
   for (const record of lines(join(dir, "session.jsonl"), buffer)) fieldPaths(record, "", (logFields[record.type] ??= new Set()));
   return {
     exitCode: readExitCode(join(dir, "exit-code.txt")),
     ...summarizeRequests(lines(join(dir, "requests.jsonl"), buffer)),
-    hooks: Array.from(lines(join(dir, "hooks.jsonl"), buffer), (h) => h.hook_event_name),
+    hooks: Array.from(lines(hooksPath, buffer), (record, index) => {
+      const name = record?.hook_event_name;
+      if (typeof name !== "string" || !name.trim()) {
+        throw new Error(`invalid hook_event_name in ${hooksPath} (record ${index + 1})`);
+      }
+      return name;
+    }),
     logFields: Object.fromEntries(Object.entries(logFields).sort().map(([k, v]) => [k, { fields: v.size, hash: hash([...v].sort().join("\n")) }])),
   };
 }
