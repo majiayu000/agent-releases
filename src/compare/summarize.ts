@@ -8,7 +8,7 @@ import { closeSync, existsSync, openSync, readFileSync, readdirSync, readSync } 
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 
-type Block = { type: string; text?: string; content?: unknown; tool_use_id?: string };
+type Block = { type: string; text?: string; content?: unknown; tool_use_id?: string; is_error?: boolean };
 type Json = Record<string, any>;
 
 export interface RunSummary {
@@ -17,7 +17,7 @@ export interface RunSummary {
   firstMessagesChars: number;
   toolChars: Record<string, number>;
   settings: string;
-  results: Record<string, { chars: number; hash: string }>;
+  results: Record<string, { chars: number; hash: string; isError?: true }>;
   notices: { afterCall: number; chars: number; hash: string }[];
   /** Sizes the client asked the API to count before returning a big file. */
   tokenChecks: number[];
@@ -122,7 +122,13 @@ export function summarizeRequests(requests: Iterable<Json>): Omit<RunSummary, "e
       if (block.type === "tool_result") {
         calls++;
         const text = normalize(plain(block.content));
-        results[block.tool_use_id!] = { chars: text.length, hash: hash(text) };
+        // A failed call can have the same output as a success (including no text).
+        // Keep the existing shape for both omitted and explicit false flags.
+        results[block.tool_use_id!] = {
+          chars: text.length,
+          hash: hash(text),
+          ...(block.is_error === true ? { isError: true } : {}),
+        };
       } else if (block.type === "text" && i >= first.messages.length && message.role !== "assistant") {
         notices.push({ afterCall: calls, chars: block.text!.length, hash: hash(block.text!) });
       }
