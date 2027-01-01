@@ -114,17 +114,22 @@ export function summarizeRequests(requests: Iterable<Json>): Omit<RunSummary, "e
   const first = firstMain?.body;
   const last = lastMain?.body;
   if (!first || !last) throw new Error("the client sent no main request");
-  const results: RunSummary["results"] = {};
+  const results: RunSummary["results"] = Object.create(null);
   const notices: RunSummary["notices"] = [];
   let calls = 0;
   for (const [i, message] of (last.messages as Json[]).entries()) {
     for (const block of blocks(message.content)) {
       if (block.type === "tool_result") {
+        // The final request contains the whole history. A second result
+        // under the same id would silently overwrite the first one.
+        const id = block.tool_use_id;
+        if (typeof id !== "string" || !id.trim()) throw new Error("invalid tool_use_id in tool_result");
+        if (Object.hasOwn(results, id)) throw new Error("duplicate tool_use_id in tool_result");
         calls++;
         const text = normalize(plain(block.content));
         // A failed call can have the same output as a success (including no text).
         // Keep the existing shape for both omitted and explicit false flags.
-        results[block.tool_use_id!] = {
+        results[id] = {
           chars: text.length,
           hash: hash(text),
           ...(block.is_error === true ? { isError: true } : {}),
