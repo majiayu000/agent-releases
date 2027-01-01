@@ -74,3 +74,28 @@ test("comparison keeps nonzero shell statuses and accepts a trailing newline", (
     });
   });
 });
+
+test("sequential JSONL reads share one scratch buffer, not decoded contents", () => {
+  withRuns(root => {
+    for (const run of ["base-1", "base-2"]) {
+      const dir = join(root, "2.1.352", run);
+      writeFileSync(join(dir, "session.jsonl"), JSON.stringify({ type: "entry", text: "中".repeat(30000) }));
+      writeFileSync(join(dir, "hooks.jsonl"), JSON.stringify({ hook_event_name: run }));
+    }
+
+    const original = Buffer.allocUnsafe;
+    let allocations = 0;
+    Buffer.allocUnsafe = function (size: number) {
+      if (size === 64 * 1024) allocations++;
+      return original(size);
+    };
+    let report;
+    try { report = summarizeAll(root); }
+    finally { Buffer.allocUnsafe = original; }
+
+    expect(report["2.1.352"]!.base).toMatchObject({
+      runs: 2, repeatable: false, summary: { hooks: ["base-1"], logFields: { entry: { fields: 2 } } },
+    });
+    expect(allocations).toBe(1);
+  });
+});
