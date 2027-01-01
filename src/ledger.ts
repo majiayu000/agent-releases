@@ -58,8 +58,11 @@ export function pendingPosts(): LedgerEntry[] {
   return [...latest.values()].filter((entry) => !entry.tweetId || entry.replyPending);
 }
 
+let postingDayFormatter: Intl.DateTimeFormat | undefined;
+
 export function postingDay(date: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(date);
+  postingDayFormatter ??= new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" });
+  return postingDayFormatter.format(date);
 }
 
 export function dailyPostCount(now: Date): number {
