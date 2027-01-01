@@ -29,11 +29,15 @@ export interface RunSummary {
 const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 12);
 
 /** Remove what differs between two runs of the same version. */
-export const normalize = (text: string): string =>
-  text
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "<session>")
-    .replace(/tool-results\/\w+\.txt/g, "tool-results/<file>.txt")
-    .replace(/cc_version=[\w.]+/g, "cc_version=<version>");
+export const normalize = (text: string): string => {
+  // Both session IDs and tool-results paths require a hyphen.
+  if (text.includes("-")) {
+    text = text
+      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "<session>")
+      .replace(/tool-results\/\w+\.txt/g, "tool-results/<file>.txt");
+  }
+  return text.includes("cc_version=") ? text.replace(/cc_version=[\w.]+/g, "cc_version=<version>") : text;
+};
 
 const blocks = (content: unknown): Block[] =>
   typeof content === "string" ? [{ type: "text", text: content }] : (content as Block[]);
