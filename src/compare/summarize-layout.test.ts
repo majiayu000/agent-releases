@@ -152,3 +152,25 @@ test("comparison distinguishes literal session keys from nested field paths", ()
     });
   });
 });
+
+test("a tool error and success with identical output are not repeatable", () => {
+  withRuns(root => {
+    const write = (run: string, is_error?: boolean) => {
+      const result = { type: "tool_result", tool_use_id: "toolu_fail", content: "same", is_error };
+      const body = { system: "sys", tools: [], messages: [{ role: "user", content: [result] }] };
+      writeFileSync(join(root, "2.1.352", run, "requests.jsonl"), JSON.stringify({ isMain: true, body }));
+    };
+    const report = () => summarizeAll(root)["2.1.352"]!.base!;
+    write("base-1", true);
+    write("base-2", false);
+    expect(report().repeatable).toBe(false);
+    write("base-2", true);
+    expect(report()).toMatchObject({
+      repeatable: true, summary: { results: { toolu_fail: { chars: 4, isError: true } } },
+    });
+    write("base-1");
+    write("base-2", false);
+    expect(report().repeatable).toBe(true);
+    expect(report().summary.results.toolu_fail).not.toHaveProperty("isError");
+  });
+});
