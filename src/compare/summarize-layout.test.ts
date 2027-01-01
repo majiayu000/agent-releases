@@ -54,3 +54,23 @@ test("a matching third run cannot undo a mismatch or replace the first summary",
     expect(() => summarizeAll(root)).toThrow();
   });
 });
+
+for (const code of ["", " \n", "bad", "1\n2", "0x0", "1.5", "-1", "256"]) {
+  test(`comparison rejects invalid exit status ${JSON.stringify(code)} in a repeat`, () => {
+    withRuns(root => {
+      writeFileSync(join(root, "2.1.352", "base-2", "exit-code.txt"), code);
+      expect(() => summarizeAll(root)).toThrow("exit-code.txt");
+    });
+  });
+}
+
+test("comparison keeps nonzero shell statuses and accepts a trailing newline", () => {
+  withRuns(root => {
+    const version = join(root, "2.1.352");
+    writeFileSync(join(version, "base-1", "exit-code.txt"), "255");
+    writeFileSync(join(version, "base-2", "exit-code.txt"), "255\n");
+    expect(summarizeAll(root)["2.1.352"]!.base).toMatchObject({
+      runs: 2, repeatable: true, summary: { exitCode: 255 },
+    });
+  });
+});
