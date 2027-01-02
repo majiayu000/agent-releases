@@ -204,14 +204,24 @@ export function summarizeAll(root: string) {
     const runs = comparisonEntries(versionDir);
     // An empty version would otherwise disappear from an apparently complete report.
     if (!runs.length) throw new Error(`no runs in ${versionDir}`);
+    // Keep at most one serialized comparison baseline, for consecutive
+    // runs of the same suite. Interleaving suites can recompute it as needed.
+    let previousSuite: string | undefined;
+    let firstSummary: string | undefined;
     for (const run of runs) {
       const suite = run.replace(/-\d+$/, "");
+      if (suite !== previousSuite) {
+        previousSuite = suite;
+        firstSummary = undefined;
+      }
       const summary = summarizeRunWithBuffer(join(versionDir, run), buffer ??= readBuffer());
       const entry = ((out[version] ??= {})[suite] ??= { runs: 0, repeatable: true, summary });
       entry.runs++;
       // Only a repeat can disagree, and a later match cannot undo a mismatch.
       if (entry.runs > 1 && entry.repeatable) {
-        entry.repeatable = JSON.stringify(entry.summary) === JSON.stringify(summary);
+        firstSummary ??= JSON.stringify(entry.summary);
+        entry.repeatable = firstSummary === JSON.stringify(summary);
+        if (!entry.repeatable) firstSummary = undefined;
       }
     }
   }
