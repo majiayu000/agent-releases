@@ -27,8 +27,15 @@ export type LedgerEntry = {
 export function readLedger(): LedgerEntry[] {
   if (!existsSync(LEDGER_PATH)) throw new Error("Missing posted.jsonl: restore publication history before running");
   const out: LedgerEntry[] = [];
-  for (const line of readFileSync(LEDGER_PATH, "utf8").split("\n")) {
-    const t = line.trim();
+  // Retain the source string and parsed entries, not a second array
+  // containing every line. Keep validation after parsing all records.
+  const text = readFileSync(LEDGER_PATH, "utf8");
+  let start = 0;
+  while (start < text.length) {
+    const newline = text.indexOf("\n", start);
+    const end = newline === -1 ? text.length : newline;
+    const t = text.slice(start, end).trim();
+    start = end + 1;
     if (!t) continue;
     try {
       out.push(JSON.parse(t) as LedgerEntry);
