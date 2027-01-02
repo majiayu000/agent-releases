@@ -174,3 +174,40 @@ test("a tool error and success with identical output are not repeatable", () => 
     expect(report().summary.results.toolu_fail).not.toHaveProperty("isError");
   });
 });
+
+test("consecutive repeats serialize their baseline once without changing the report", () => {
+  withRuns(root => {
+    const version = join(root, "2.1.352");
+    for (let i = 3; i <= 32; i++) {
+      cpSync(join(version, "base-1"), join(version, `base-${i}`), { recursive: true });
+    }
+    const original = JSON.stringify;
+    let serializations = 0;
+    JSON.stringify = function (value: unknown, ...args: unknown[]) {
+      if (value && typeof value === "object" && "exitCode" in value && "logFields" in value) {
+        serializations++;
+      }
+      return Reflect.apply(original, JSON, [value, ...args]);
+    } as typeof JSON.stringify;
+    let report;
+    try { report = summarizeAll(root); }
+    finally { JSON.stringify = original; }
+    expect(report["2.1.352"]!.base).toMatchObject({ runs: 32, repeatable: true });
+    expect(serializations).toBe(32);
+  });
+});
+
+test("interleaved suite names never share a comparison baseline", () => {
+  withRuns(root => {
+    const version = join(root, "2.1.352");
+    cpSync(join(version, "base-1"), join(version, "base-3"), { recursive: true });
+    for (const run of ["base-1-1", "base-1-2"]) {
+      const dir = join(version, run);
+      cpSync(join(version, "base-1"), dir, { recursive: true });
+      writeFileSync(join(dir, "hooks.jsonl"), '{"hook_event_name":"Other"}');
+    }
+    const report = summarizeAll(root)["2.1.352"]!;
+    expect(report.base).toMatchObject({ runs: 3, repeatable: true, summary: { hooks: [] } });
+    expect(report["base-1"]).toMatchObject({ runs: 2, repeatable: true, summary: { hooks: ["Other"] } });
+  });
+});
